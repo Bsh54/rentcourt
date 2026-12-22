@@ -1,0 +1,185 @@
+"use node";
+
+/**
+ * RentCourt — Mastra agents.
+ *
+ * Three agents, one per stage of the pipeline:
+ *   clauseExtractor → reads the lease and returns numbered clauses (verbatim)
+ *   clauseJudge     → compares one clause to the New York rulebook
+ *   letterWriter    → writes the demand letter to the landlord
+ *
+ * When no model key is present (or the call fails), the deterministic engine in
+ * judge.ts takes over — the demo never depends on an LLM being reachable.
+ */
+
+import { Agent } from "@mastra/core/agent";
+import {
+  categorize,
+  type ClauseDraft,
+  type FindingDraft,
+} from "./judge";
+
+const MODEL =
+  process.env.AI_MODEL ||
+  (process.env.ANTHROPIC_API_KEY
+    ? "anthropic/claude-sonnet-4-5"
+    : process.env.OPENAI_API_KEY
+      ? "openai/gpt-4o-mini"
+      : process.env.MASTRA_GATEWAY_API_KEY
+        ? "mastra/openai/gpt-4o-mini"
+        : "openai/gpt-4o-mini");
+
+export function llmEnabled(): boolean {
+  return Boolean(
+    process.env.ANTHROPIC_API_KEY ||
+      process.env.OPENAI_API_KEY ||
+      process.env.MASTRA_GATEWAY_API_KEY,
+  );
+}
+
+const EXTRACTOR_INSTRUCTIONS = `You extract clauses from a residential lease. Answer ONLY with JSON.
+Every "text" must be an EXACT substring of the lease (copy it verbatim, no paraphrase).
+Output shape: {"clauses":[{"idx":4,"page":2,"text":"...","category":"deposit"}]}
+Categories: deposit, rent, late_fee, fees, repairs, habitability, entry, pets, termination, sublease, other.`;
+
+const JUDGE_INSTRUCTIONS = `You are a New York tenant-rights analyst. You receive one lease clause and the applicable New York rules.
+Answer ONLY with JSON, using exactly this shape:
+{"verdict":"violation"|"unclear","ruleKey":"ny_...","severity":"high"|"medium"|"low","title":"...","explanation":"...","citation":"...","sourceUrl":"...","estimatedValueCents":0}
+Use ONLY the rules and citations you were given. If no rule applies, verdict = "unclear". Never invent a statute.`;
+
+const LETTER_INSTRUCTIONS = `You write formal demand letters to New York landlords.
+Cite every clause number and the exact statute for each violation. Be short, firm and precise.
+Answer ONLY with JSON: {"subject":"...","body":"..."}`;
+
+export const clauseExtractor = new Agent({
+  id: "clause-extractor",
+  name: "clauseExtractor",
+  instructions: EXTRACTOR_INSTRUCTIONS,
+  model: MODEL as any,
+});
+
+export const clauseJudge = new Agent({
+  id: "clause-judge",
+  name: "clauseJudge",
+  instructions: JUDGE_INSTRUCTIONS,
+  model: MODEL as any,
+});
+
+export const letterWriter = new Agent({
+  id: "letter-writer",
+  name: "letterWriter",
+  instructions: LETTER_INSTRUCTIONS,
+  model: MODEL as any,
+});
+
+/* ------------------------------------------------------------------ */
+
+function extractJson(raw: string): any | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/```(?:json)?/gi, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+/** LLM clause extraction. Returns null when the LLM is off or the JSON is bad. */
+export async function mastraExtractClauses(raw: string): Promise<ClauseDraft[] | null> {
+  if (!llmEnabled()) return null;
+  try {
+    const res: any = await clauseExtractor.generate(
+      `Extract every numbered clause from this New York residential lease:\n\n${raw.slice(0, 24000)}`,
+    );
+    const text: string = typeof res === "string" ? res : (res?.text ?? "");
+    const parsed = extractJson(text);
+    const list = parsed?.clauses;
+    if (!Array.isArray(list) || list.length === 0) return null;
+
+    const out: ClauseDraft[] = [];
+    for (const c of list) {
+      if (typeof c?.text !== "string" || c.text.length < 8) continue;
+      // guardrail: the quote must be an exact substring of the lease
+      if (!raw.includes(c.text)) continue;
+      const idx = Number.isFinite(Number(c.idx)) ? Number(c.idx) : out.length + 1;
+      out.push({
+        idx,
+        page: Number.isFinite(Number(c.page)) ? Number(c.page) : Math.max(1, Math.ceil(idx / 3)),
+        text: c.text.replace(/\s+/g, " ").trim(),
+        category: typeof c.category === "string" ? c.category : categorize(c.text),
+      });
+    }
+    return out.length ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+/** LLM clause judgement. Returns null when the LLM is off or the JSON is bad. */
+export async function mastraJudgeClause(
+  clause: ClauseDraft,
+  rules: Array<{ key: string; title: string; requirement: string; citation: string; sourceUrl: string }>,
+): Promise<FindingDraft | null> {
+  if (!llmEnabled()) return null;
+  try {
+    const prompt = [
+      "RULES:",
+      JSON.stringify(rules, null, 2),
+      "",
+      `CLAUSE ${clause.idx} (page ${clause.page}, category ${clause.category}):`,
+      clause.text,
+    ].join("\n");
+    const res: any = await clauseJudge.generate(prompt);
+    const text: string = typeof res === "string" ? res : (res?.text ?? "");
+    const p = extractJson(text);
+    if (!p || p.verdict !== "violation" || typeof p.ruleKey !== "string") return null;
+
+    const rule = rules.find((r) => r.key === p.ruleKey);
+    if (!rule) return null; // never invent a statute
+    return {
+      clauseNumber: clause.idx,
+      page: clause.page,
+      ruleKey: rule.key,
+      verdict: "violation",
+      severity: p.severity === "high" || p.severity === "low" ? p.severity : "medium",
+      title: typeof p.title === "string" && p.title ? p.title : rule.title,
+      explanation: typeof p.explanation === "string" && p.explanation ? p.explanation : rule.requirement,
+      evidenceQuote: clause.text,
+      citation: rule.citation,
+      sourceUrl: rule.sourceUrl,
+      sourceLabel: "nysenate.gov",
+      estimatedValueCents: Number.isFinite(Number(p.estimatedValueCents))
+        ? Math.max(0, Math.round(Number(p.estimatedValueCents)))
+        : 0,
+      engine: "mastra",
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** LLM letter. Returns null when the LLM is off or the JSON is bad. */
+export async function mastraLetter(args: {
+  tenantName: string;
+  landlordName: string;
+  buildingName: string;
+  findings: Array<{ clauseNumber: number; title: string; citation: string; explanation: string }>;
+}): Promise<{ subject: string; body: string } | null> {
+  if (!llmEnabled()) return null;
+  try {
+    const prompt = JSON.stringify(args, null, 2);
+    const res: any = await letterWriter.generate(prompt);
+    const text: string = typeof res === "string" ? res : (res?.text ?? "");
+    const p = extractJson(text);
+    if (!p || typeof p.body !== "string" || p.body.length < 40) return null;
+    return {
+      subject: typeof p.subject === "string" ? p.subject : "Lease violations",
+      body: p.body,
+    };
+  } catch {
+    return null;
+  }
+}

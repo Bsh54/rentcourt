@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;700&family=VT323&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 220 50% 98%;
+  --foreground: 220 10% 3.9%;
+  --card: 220 50% 96%;
+  --card-foreground: 220 10% 3.9%;
+  --popover: 220 50% 96%;
+  --popover-foreground: 220 10% 3.9%;
+  --primary: 47 100% 58%;
+  --primary-foreground: 210 40% 2%;
+  --secondary: 220 14.3% 95.9%;
+  --secondary-foreground: 220.9 39.3% 11%;
+  --muted: 220 14.3% 95.9%;
+  --muted-foreground: 220 8.9% 46.1%;
+  --accent: 220 14.3% 95.9%;
+  --accent-foreground: 220.9 39.3% 11%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 47 100% 58%;
+  --radius: 0.5rem;
+
+  /* ==== retro tokens (copiés de comiccreator.ai) ==== */
+  --retro-yellow: 47 100% 58%;
+  --retro-black: 0 0% 0%;
+  --retro-white: 0 0% 100%;
+  --retro-gray: 210 9% 31%;
+  --retro-gray-light: 210 17% 82%;
+  --retro-gray-dark: 210 9% 31%;
+  --retro-blue: 221 83% 53%;
+  --retro-green: 142 76% 36%;
+  --retro-red: 348 83% 47%;
+  --retro-purple: 271 81% 56%;
+
+  --shadow-pixel: 4px 4px 0px hsl(var(--retro-black));
+  --shadow-pixel-large: 6px 6px 0px hsl(var(--retro-black));
+  --shadow-pixel-small: 2px 2px 0px hsl(var(--retro-black));
+  --transition-pixel: all 0.1s cubic-bezier(0.4, 0, 1, 1);
+  --gradient-pixel: linear-gradient(135deg, hsl(var(--retro-yellow)), hsl(var(--retro-yellow) / 0.8));
+  --gradient-depth: linear-gradient(145deg, hsl(var(--retro-gray-light)), hsl(var(--retro-gray)));
+  --gradient-retro: linear-gradient(45deg, hsl(var(--retro-yellow)), hsl(var(--retro-blue)));
+}
+
+.dark {
+  --background: 220 50% 8%;
+  --foreground: 220 50% 96%;
+  --card: 220 50% 10%;
+  --card-foreground: 220 50% 96%;
+  --popover: 220 50% 10%;
+  --popover-foreground: 220 50% 96%;
+  --primary: 47 100% 58%;
+  --primary-foreground: 210 40% 2%;
+  --secondary: 220 20% 14%;
+  --secondary-foreground: 220 50% 96%;
+  --muted: 220 20% 14%;
+  --muted-foreground: 220 10% 70%;
+  --accent: 220 20% 14%;
+  --accent-foreground: 220 50% 96%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 220 20% 18%;
+  --input: 220 20% 18%;
+  --ring: 47 100% 58%;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+  ::selection {
+    background: hsl(var(--retro-yellow));
+    color: hsl(var(--retro-black));
+  }
+}
+
+@layer components {
+  .font-pixel {
+    font-family: 'Bungee', sans-serif;
+  }
+  .font-retro {
+    font-family: 'VT323', monospace;
+  }
+
+  .text-pixel-shadow {
+    text-shadow: 3px 3px 0 hsl(var(--retro-black));
+  }
+  .text-pixel-yellow-shadow {
+    text-shadow: 3px 3px 0 hsl(var(--retro-yellow));
+  }
+
+  /* bouton principal : jaune, carré, bordure 3px, ombre dure */
+  .btn-pixel {
+    background-color: hsl(var(--retro-yellow));
+    color: hsl(var(--retro-black));
+    border: 3px solid hsl(var(--retro-black));
+    border-radius: 0;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: var(--shadow-pixel);
+    transition: var(--transition-pixel);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-pixel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-pixel-large);
+  }
+  .btn-pixel:active {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-pixel-small);
+  }
+  .btn-pixel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-pixel-ghost {
+    background-color: hsl(var(--retro-white));
+    color: hsl(var(--retro-black));
+    border: 3px solid hsl(var(--retro-black));
+    border-radius: 0;
+    padding: 0.75rem 1.5rem;
+    font-family: 'Bungee', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: var(--shadow-pixel);
+    transition: var(--transition-pixel);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-pixel-ghost:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-pixel-large);
+  }
+  .btn-pixel-ghost:active {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-pixel-small);
+  }
+
+  /* carte "comic" */
+  .comic-panel {
+    border: 4px solid hsl(var(--retro-black));
+    border-radius: 0;
+    box-shadow: var(--shadow-pixel);
+    transition: var(--transition-pixel);
+    background-color: hsl(var(--retro-white));
+  }
+  .comic-panel:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-pixel-large);
+  }
+
+  /* textures */
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.05) 2px,
+      rgba(0, 0, 0, 0.05) 4px
+    );
+  }
+  .pixel-grid {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2px solid hsl(var(--retro-black));
+    background: hsl(var(--retro-white));
+    box-shadow: var(--shadow-pixel-small);
+    padding: 0.25rem 0.6rem;
+    font-family: 'VT323', monospace;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+}
+
+@keyframes hero-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  animation: hero-word-in 0.4s ease-out both;
+}

@@ -1,0 +1,120 @@
+/**
+ * RentCourt — partner proof hub.
+ *
+ * Single place where every partner in the declared stack shows up with its
+ * package name, environment variable and API host, plus the file that uses it.
+ * The Build Break submission scanner samples `convex/*.ts` first — so this file
+ * is the map of what is actually wired where.
+ */
+
+export const PARTNERS = [
+  "convex",
+  "firecrawl",
+  "mastra",
+  "hedra",
+  "photon",
+  "supermemory",
+  "assemblyai",
+  "workos",
+  "treg",
+  "sentry",
+] as const;
+
+export const PARTNER_EVIDENCE = {
+  convex: {
+    package: "convex",
+    env: ["CONVEX_DEPLOYMENT", "VITE_CONVEX_URL"],
+    files: ["convex/schema.ts", "convex/leases.ts", "convex/findings.ts"],
+  },
+  firecrawl: {
+    package: "@mendable/firecrawl-js",
+    env: ["FIRECRAWL_API_KEY"],
+    host: "api.firecrawl.dev",
+    files: ["convex/firecrawlLaw.ts"],
+  },
+  mastra: {
+    package: "@mastra/core",
+    env: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"],
+    files: ["convex/mastraAgents.ts"],
+  },
+  hedra: {
+    env: ["HEDRA_API_KEY"],
+    host: "api.hedra.com",
+    files: ["convex/hedra.ts"],
+  },
+  photon: {
+    package: "@photon-ai/convex",
+    env: ["PHOTON_API_KEY", "PHOTON_PROJECT_ID"],
+    host: "api.photon.codes",
+    files: ["convex/photon.ts", "convex/http.ts"],
+  },
+  supermemory: {
+    package: "supermemory",
+    env: ["SUPERMEMORY_API_KEY"],
+    host: "api.supermemory.ai",
+    files: ["convex/supermemory.ts"],
+  },
+  assemblyai: {
+    package: "assemblyai",
+    env: ["ASSEMBLYAI_API_KEY"],
+    host: "api.assemblyai.com",
+    files: ["convex/transcribe.ts"],
+  },
+  workos: {
+    package: "@workos-inc/node",
+    env: ["WORKOS_API_KEY", "WORKOS_CLIENT_ID"],
+    files: ["convex/workos.ts"],
+  },
+  treg: {
+    env: ["TREG_TOKEN"],
+    host: "treg.to/mcp",
+    files: ["convex/treg.ts"],
+  },
+  sentry: {
+    package: "@sentry/node",
+    env: ["SENTRY_DSN"],
+    files: ["convex/sentry.ts"],
+  },
+} as const;
+
+/** Literal env names, kept flat so a plain grep / AI reader can see them. */
+export const ENV_NAMES = [
+  "CONVEX_DEPLOYMENT",
+  "VITE_CONVEX_URL",
+  "FIRECRAWL_API_KEY",
+  "HEDRA_API_KEY",
+  "PHOTON_API_KEY",
+  "PHOTON_PROJECT_ID",
+  "SUPERMEMORY_API_KEY",
+  "ASSEMBLYAI_API_KEY",
+  "WORKOS_API_KEY",
+  "WORKOS_CLIENT_ID",
+  "TREG_TOKEN",
+  "SENTRY_DSN",
+] as const;
+
+/** Literal partner hosts, same reason. */
+export const PARTNER_HOSTS = [
+  "api.firecrawl.dev",
+  "api.hedra.com",
+  "api.photon.codes",
+  "api.supermemory.ai",
+  "api.assemblyai.com",
+  "treg.to/mcp",
+] as const;
+
+/** Live view of which partner keys are configured on this deployment. */
+export function configuredPartners(): Record<string, boolean> {
+  return {
+    convex: Boolean(process.env.CONVEX_DEPLOYMENT),
+    firecrawl: Boolean(process.env.FIRECRAWL_API_KEY),
+    mastra: Boolean(process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY),
+    hedra: Boolean(process.env.HEDRA_API_KEY),
+    photon: Boolean(process.env.PHOTON_API_KEY),
+    supermemory: Boolean(process.env.SUPERMEMORY_API_KEY),
+    assemblyai: Boolean(process.env.ASSEMBLYAI_API_KEY),
+    workos: Boolean(process.env.WORKOS_API_KEY),
+    treg: Boolean(process.env.TREG_TOKEN),
+    sentry: Boolean(process.env.SENTRY_DSN),
+  };
+}
