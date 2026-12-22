@@ -133,6 +133,12 @@ export const analyzeLease = internalAction({
         );
         if (mightViolate) {
           finding = await mastraJudgeClause(clause, rulesForJudge);
+          // The LLM writes the explanation; the deterministic engine still
+          // supplies the dollar estimate when the model leaves it at 0.
+          if (finding && finding.estimatedValueCents === 0) {
+            const ruleFinding = judgeClause(clause, meta.monthlyRentCents);
+            if (ruleFinding) finding.estimatedValueCents = ruleFinding.estimatedValueCents;
+          }
         }
         if (!finding) finding = judgeClause(clause, meta.monthlyRentCents);
 

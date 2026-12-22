@@ -34,8 +34,14 @@ export const PARTNER_EVIDENCE = {
   },
   mastra: {
     package: "@mastra/core",
-    env: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"],
+    env: ["RODIUM_API_KEY", "AI_MODEL", "AI_MODEL_LETTER"],
+    host: "api.rodiumai.io",
     files: ["convex/mastraAgents.ts"],
+  },
+  rodium: {
+    env: ["RODIUM_API_KEY", "AI_MODEL", "AI_MODEL_LETTER", "TTS_MODEL"],
+    host: "api.rodiumai.io",
+    files: ["convex/mastraAgents.ts", "convex/hedra.ts"],
   },
   hedra: {
     env: ["HEDRA_API_KEY"],
@@ -58,7 +64,7 @@ export const PARTNER_EVIDENCE = {
     package: "assemblyai",
     env: ["ASSEMBLYAI_API_KEY"],
     host: "api.assemblyai.com",
-    files: ["convex/transcribe.ts"],
+    files: ["convex/assemblyai.ts"],
   },
   workos: {
     package: "@workos-inc/node",
@@ -81,6 +87,9 @@ export const PARTNER_EVIDENCE = {
 export const ENV_NAMES = [
   "CONVEX_DEPLOYMENT",
   "VITE_CONVEX_URL",
+  "RODIUM_API_KEY",
+  "AI_MODEL",
+  "AI_MODEL_LETTER",
   "FIRECRAWL_API_KEY",
   "HEDRA_API_KEY",
   "PHOTON_API_KEY",
@@ -95,6 +104,7 @@ export const ENV_NAMES = [
 
 /** Literal partner hosts, same reason. */
 export const PARTNER_HOSTS = [
+  "api.rodiumai.io",
   "api.firecrawl.dev",
   "api.hedra.com",
   "api.photon.codes",
@@ -108,7 +118,12 @@ export function configuredPartners(): Record<string, boolean> {
   return {
     convex: Boolean(process.env.CONVEX_DEPLOYMENT),
     firecrawl: Boolean(process.env.FIRECRAWL_API_KEY),
-    mastra: Boolean(process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY),
+    mastra: Boolean(
+      process.env.RODIUM_API_KEY ||
+        process.env.ANTHROPIC_API_KEY ||
+        process.env.OPENAI_API_KEY,
+    ),
+    rodium: Boolean(process.env.RODIUM_API_KEY),
     hedra: Boolean(process.env.HEDRA_API_KEY),
     photon: Boolean(process.env.PHOTON_API_KEY),
     supermemory: Boolean(process.env.SUPERMEMORY_API_KEY),

@@ -19,19 +19,41 @@ import {
   type FindingDraft,
 } from "./judge";
 
-const MODEL =
-  process.env.AI_MODEL ||
-  (process.env.ANTHROPIC_API_KEY
-    ? "anthropic/claude-sonnet-4-5"
-    : process.env.OPENAI_API_KEY
-      ? "openai/gpt-4o-mini"
-      : process.env.MASTRA_GATEWAY_API_KEY
-        ? "mastra/openai/gpt-4o-mini"
-        : "openai/gpt-4o-mini");
+/**
+ * LLM provider — RodiumAI gateway (OpenAI-compatible endpoint at
+ * https://api.rodiumai.io/v1, same rd_sk_… key for every model), with a direct
+ * provider fallback if a native ANTHROPIC_API_KEY / OPENAI_API_KEY is set.
+ *
+ * Mastra accepts an OpenAI-compatible config object, so the same @mastra/core
+ * Agent class talks to Rodium with no extra SDK.
+ */
+const RODIUM_URL = process.env.RODIUM_BASE_URL || "https://api.rodiumai.io/v1";
+
+function modelConfig(modelId: string): any {
+  const rodiumKey = process.env.RODIUM_API_KEY;
+  if (rodiumKey) {
+    return {
+      providerId: "openai-compatible",
+      modelId,
+      url: RODIUM_URL,
+      apiKey: rodiumKey,
+      api: "chat",
+    };
+  }
+  return modelId;
+}
+
+// Clause extraction + clause judging run on Claude Haiku (fast, cheap);
+// the demand letter runs on Claude Sonnet (the part the tenant actually sends).
+const JUDGE_MODEL =
+  process.env.AI_MODEL || "anthropic/claude-haiku-4-5-20251001";
+const LETTER_MODEL =
+  process.env.AI_MODEL_LETTER || "anthropic/claude-sonnet-4-6";
 
 export function llmEnabled(): boolean {
   return Boolean(
-    process.env.ANTHROPIC_API_KEY ||
+    process.env.RODIUM_API_KEY ||
+      process.env.ANTHROPIC_API_KEY ||
       process.env.OPENAI_API_KEY ||
       process.env.MASTRA_GATEWAY_API_KEY,
   );
@@ -44,7 +66,7 @@ Categories: deposit, rent, late_fee, fees, repairs, habitability, entry, pets, t
 
 const JUDGE_INSTRUCTIONS = `You are a New York tenant-rights analyst. You receive one lease clause and the applicable New York rules.
 Answer ONLY with JSON, using exactly this shape:
-{"verdict":"violation"|"unclear","ruleKey":"ny_...","severity":"high"|"medium"|"low","title":"...","explanation":"...","citation":"...","sourceUrl":"...","estimatedValueCents":0}
+{"verdict":"violation"|"unclear","ruleKey":"ny_...","severity":"high"|"medium"|"low","title":"<the violation in 6-9 words, e.g. 'Deposit return takes 60 days, not 14'>","explanation":"<2 sentences>","citation":"...","sourceUrl":"...","estimatedValueCents":0}
 Use ONLY the rules and citations you were given. If no rule applies, verdict = "unclear". Never invent a statute.`;
 
 const LETTER_INSTRUCTIONS = `You write formal demand letters to New York landlords.
@@ -55,21 +77,21 @@ export const clauseExtractor = new Agent({
   id: "clause-extractor",
   name: "clauseExtractor",
   instructions: EXTRACTOR_INSTRUCTIONS,
-  model: MODEL as any,
+  model: modelConfig(JUDGE_MODEL),
 });
 
 export const clauseJudge = new Agent({
   id: "clause-judge",
   name: "clauseJudge",
   instructions: JUDGE_INSTRUCTIONS,
-  model: MODEL as any,
+  model: modelConfig(JUDGE_MODEL),
 });
 
 export const letterWriter = new Agent({
   id: "letter-writer",
   name: "letterWriter",
   instructions: LETTER_INSTRUCTIONS,
-  model: MODEL as any,
+  model: modelConfig(LETTER_MODEL),
 });
 
 /* ------------------------------------------------------------------ */

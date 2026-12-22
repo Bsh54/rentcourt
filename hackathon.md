@@ -4,7 +4,7 @@ Project: **RentCourt** — Know what you're signing.
 Builder: Bsh54 (shadrakbsh) — Cotonou, Benin (WAT)
 Week: Week 2, Dec 21–27, 2026 (deadline Dec 27, 2026, 11:59 PM PT)
 Repo: https://github.com/Bsh54/rentcourt
-Live: (deployed link goes here)
+Live: https://rentcourt.pages.dev
 Convex deployment: https://expert-marten-823.convex.cloud
 
 ## Idea
@@ -23,9 +23,10 @@ statute, and a link to nysenate.gov — no black box.
 | Partner | Where it lives in the repo | What it does |
 | --- | --- | --- |
 | **Convex** | `convex/schema.ts`, `leases.ts`, `findings.ts`, `analyze.ts` | reactive DB, file storage, action pipeline, realtime report |
-| **Firecrawl** | `convex/firecrawlLaw.ts` | scrapes the live nysenate.gov pages for GOL § 7-108, RPL § 238-a, RPL § 235-b |
+| **Firecrawl** | `convex/firecrawlLaw.ts` | scrapes the live nysenate.gov pages for GOL § 7-108, RPL § 238-a, RPL § 235-b (Firecrawl v2 `/scrape`) |
 | **Mastra** | `convex/mastraAgents.ts` | agents `clauseExtractor`, `clauseJudge`, `letterWriter` |
-| **Hedra** | `convex/hedra.ts` | avatar video recap of the findings |
+| **RodiumAI** | `convex/mastraAgents.ts`, `convex/hedra.ts` | LLM gateway behind Mastra (Claude Haiku 4.5 to extract + judge, Claude Sonnet 4.6 for the demand letter) and TTS voicetrack for the avatar video |
+| **Hedra** | `convex/hedra.ts` | avatar video recap — Hedra v3 API: `/files` upload → `/models/hedra-avatar` job → `/jobs/{id}` poll |
 | **Photon** | `convex/photon.ts`, `convex/http.ts`, `convex/agent.ts`, `convex/convex.config.ts` | iMessage bot via `@photon-ai/convex` component (webhook + turn handler) |
 | **Supermemory** | `convex/supermemory.ts` | tenant profile — remembers each lease, building, landlord |
 | **AssemblyAI** | `convex/assemblyai.ts` | transcribes tenant voice notes into the case file |
@@ -38,7 +39,7 @@ statute, and a link to nysenate.gov — no black box.
 
 `convex/stack.ts` is the single proof hub: every partner's package, env var, host and file.
 
-### before Build Break
+### Before Build Break
 
 No prior commits — the repository was created on Dec 22, 2026 for Week 2. The first commit is
 `ad0a9a2` — "feat: RentCourt — NY lease review (retro pixel UI + live Convex pipeline + partner stack)".
@@ -56,11 +57,22 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
 - Dec 22 — Wired every partner module fail-soft: without API keys the rule engine + template
   letter still complete the demo; keys light up Firecrawl / Mastra / Hedra / Supermemory / etc.
 - Dec 22 — Created the public repo, pushed commit `ad0a9a2`, published this log.
+- Dec 22 — Deployed the front-end to Cloudflare Pages → https://rentcourt.pages.dev.
+- Dec 22 — **Live partner keys wired on the Convex deployment** (RodiumAI, Firecrawl, Hedra):
+  Mastra agents run through RodiumAI (Haiku 4.5 for extraction + clause judging, Sonnet 4.6 for
+  the demand letter — all 4 findings come back `engine: "mastra"`, $4,700); Firecrawl scrapes the
+  5 live nysenate.gov statute pages (`rawMarkdown` + `fetchedAt` stored on every rule); Hedra v3
+  accepts the avatar image + narration upload and returns a job id.
 
 ## Honest notes / limitations
 
-- No partner API keys are set on the deployment yet: Firecrawl/Mastra/Hedra/Supermemory/AssemblyAI/
-  WorkOS/Treg/Sentry code paths exist and run, but fail-soft to the deterministic engine.
+- Partner keys live on the deployment: **RodiumAI** (LLM + TTS), **Firecrawl** (live statutes),
+  **Hedra** (avatar video). Firecrawl and RodiumAI are fully working end-to-end; Hedra accepts the
+  uploads and job submission but the API wallet balance is $0.00 — the submit returns
+  `402 INSUFFICIENT_BALANCE` (this run costs $0.73 at 540p), so a top-up is needed to render the
+  mp4. The video card falls back to the captioned script player until then.
+- Still waiting on keys for Supermemory, AssemblyAI, WorkOS, Treg, Sentry, Photon — those code
+  paths are wired and fail-soft to the deterministic engine / template letter.
 - The sample lease is a realistic NYC lease written for the demo (Maple Apartments / Sara Doe);
   the same pipeline runs on any uploaded PDF.
 - Photon is wired as the real `@photon-ai/convex` component (config + webhook + turn handler);
