@@ -40,6 +40,9 @@ export function staticReportData(): ReportData {
     },
     video: { status: "pending" },
     live: false,
+    landlordCheck: null,
+    memory: null,
+    voiceNotes: [],
   };
 }
 
@@ -50,6 +53,9 @@ export function buildReportData(
   clauses: any[],
   letter: any,
   video: any,
+  check?: any,
+  memory?: any,
+  voiceNotes?: any[],
 ): ReportData {
   const flagged = new Set(findings.map((f) => f.clauseNumber));
   const okClauses = clauses
@@ -89,5 +95,27 @@ export function buildReportData(
       ? { status: video.status, url: video.url, script: video.script }
       : { status: "pending" },
     live: true,
+    landlordCheck: check
+      ? {
+          status: check.status,
+          provider: check.provider ?? "treg",
+          summary: check.summary,
+          error: check.error,
+        }
+      : null,
+    memory: memory
+      ? {
+          status: memory.status,
+          summary: memory.summary,
+          supermemoryId: memory.supermemoryId,
+          priorCount: memory.priorCount,
+          landlord: memory.landlord,
+        }
+      : null,
+    voiceNotes: (voiceNotes ?? []).map((n: any) => ({
+      status: n.status,
+      transcript: n.transcript,
+      error: n.error,
+    })),
   };
 }

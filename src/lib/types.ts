@@ -17,6 +17,27 @@ export interface OkClauseView {
   text: string;
 }
 
+export interface LandlordCheckView {
+  status: string; // pending | ok | not_configured | error
+  provider: string;
+  summary?: string;
+  error?: string;
+}
+
+export interface MemoryView {
+  status: string; // saved | local
+  summary?: string;
+  supermemoryId?: string;
+  priorCount?: number;
+  landlord?: string;
+}
+
+export interface VoiceNoteView {
+  status: string; // pending | ready | error
+  transcript?: string;
+  error?: string;
+}
+
 export interface ReportData {
   filename: string;
   tenantName: string;
@@ -30,4 +51,7 @@ export interface ReportData {
   letter: { subject: string; body: string };
   video: { status: string; url?: string; script?: string };
   live: boolean;
+  landlordCheck?: LandlordCheckView | null;
+  memory?: MemoryView | null;
+  voiceNotes?: VoiceNoteView[];
 }

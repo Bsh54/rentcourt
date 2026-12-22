@@ -28,10 +28,10 @@ statute, and a link to nysenate.gov — no black box.
 | **RodiumAI** | `convex/mastraAgents.ts`, `convex/hedra.ts` | LLM gateway behind Mastra (Claude Haiku 4.5 to extract + judge, Claude Sonnet 4.6 for the demand letter) and TTS voicetrack for the avatar video |
 | **Hedra** | `convex/hedra.ts` | avatar video recap — Hedra v3 API: `/files` upload → `/models/hedra-avatar` job → `/jobs/{id}` poll |
 | **Photon** | `convex/photon.ts`, `convex/http.ts`, `convex/agent.ts`, `convex/convex.config.ts` | iMessage bot via `@photon-ai/convex` component (webhook + turn handler) |
-| **Supermemory** | `convex/supermemory.ts` | tenant profile — remembers each lease, building, landlord |
-| **AssemblyAI** | `convex/assemblyai.ts` | transcribes tenant voice notes into the case file |
+| **Supermemory** | `convex/supermemory.ts` → `memories` | tenant profile + **visible “We remember you” card** (prior leases from the same landlord) |
+| **AssemblyAI** | `convex/assemblyai.ts` → `voiceNotes` | **voice-note recorder on the Report** → transcript in the case file |
 | **WorkOS** | `convex/workos.ts` | AuthKit sign-in URL for tenants |
-| **Treg** | `convex/treg.ts` | landlord footprint lookup over the Treg MCP server |
+| **Treg** | `convex/treg.ts` → `landlordChecks` | landlord footprint over the Treg MCP server → **visible “Landlord check” card** in the Report |
 | **Sentry** | `convex/sentry.ts` | captures pipeline errors with lease context |
 | **Revyl** | `verify.config.ts` | verification config for the flow |
 | **Entire** | `.entire/settings.json` | session logging for the build |
@@ -71,8 +71,9 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
   uploads and job submission but the API wallet balance is $0.00 — the submit returns
   `402 INSUFFICIENT_BALANCE` (this run costs $0.73 at 540p), so a top-up is needed to render the
   mp4. The video card falls back to the captioned script player until then.
-- Still waiting on keys for Supermemory, AssemblyAI, WorkOS, Treg, Sentry, Photon — those code
-  paths are wired and fail-soft to the deterministic engine / template letter.
+- Still waiting on keys for Supermemory, AssemblyAI, WorkOS, Treg, Sentry, Photon — the Report
+  already renders the Landlord check card (Treg), the We-remember-you card (Supermemory) and the
+  voice-note recorder (AssemblyAI); they show “key pending” until those tokens are set.
 - The sample lease is a realistic NYC lease written for the demo (Maple Apartments / Sara Doe);
   the same pipeline runs on any uploaded PDF.
 - Photon is wired as the real `@photon-ai/convex` component (config + webhook + turn handler);

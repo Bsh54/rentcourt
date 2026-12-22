@@ -1,6 +1,7 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import Report from "./Report";
+import VoiceNoteCard from "./VoiceNoteCard";
 import { buildReportData } from "../lib/reportData";
 
 export default function LiveReport({
@@ -16,6 +17,9 @@ export default function LiveReport({
   const clauses = useQuery(api.clauses.listByLease, args);
   const letter = useQuery(api.letters.getByLease, args);
   const video = useQuery(api.videos.getByLease, args);
+  const landlordCheck = useQuery(api.landlordChecks.getByLease, args);
+  const memory = useQuery(api.memories.getByLease, args);
+  const voiceNotes = useQuery(api.voiceNotes.listByLease, args);
 
   if (!lease || !findings || !clauses) {
     return (
@@ -29,8 +33,18 @@ export default function LiveReport({
 
   return (
     <Report
-      data={buildReportData(lease, findings, clauses, letter, video)}
+      data={buildReportData(
+        lease,
+        findings,
+        clauses,
+        letter,
+        video,
+        landlordCheck,
+        memory,
+        voiceNotes ?? [],
+      )}
       onRestart={onRestart}
+      extra={<VoiceNoteCard leaseId={leaseId} />}
     />
   );
 }

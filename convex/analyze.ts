@@ -218,6 +218,7 @@ export const analyzeLease = internalAction({
         leaseId,
       });
       await ctx.scheduler.runAfter(0, api.treg.lookupLandlord, {
+        leaseId,
         name: meta.landlordName,
       });
 

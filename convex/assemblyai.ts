@@ -4,8 +4,8 @@
  * RentCourt — AssemblyAI.
  *
  * A voice note from the tenant ("my landlord kept my deposit, what do I do?")
- * is transcribed with AssemblyAI and appended to the lease's event feed, so the
- * case file listens as well as reads.
+ * is uploaded to Convex storage, transcribed with AssemblyAI, and stored as a
+ * voiceNotes row so the Report can show the transcript live.
  */
 
 import { v } from "convex/values";
@@ -16,16 +16,48 @@ import { AssemblyAI } from "assemblyai";
 export const transcribeVoiceNote = action({
   args: {
     leaseId: v.id("leases"),
-    audioUrl: v.string(),
+    storageId: v.id("_storage"),
   },
-  handler: async (ctx, { leaseId, audioUrl }) => {
+  handler: async (ctx, { leaseId, storageId }): Promise<any> => {
+    const audioUrl = await ctx.storage.getUrl(storageId);
+    const noteId: any = await ctx.runMutation(api.voiceNotes.save, {
+      leaseId,
+      storageId,
+      audioUrl: audioUrl ?? undefined,
+    });
+
+    if (!audioUrl) {
+      await ctx.runMutation(api.voiceNotes.patch, {
+        noteId,
+        status: "error",
+        error: "Could not resolve the audio file URL",
+      });
+      return { ok: false, noteId, reason: "audio url missing" };
+    }
+
     const apiKey = process.env.ASSEMBLYAI_API_KEY;
-    if (!apiKey) return { ok: false, reason: "ASSEMBLYAI_API_KEY not set" };
+    if (!apiKey) {
+      const reason = "ASSEMBLYAI_API_KEY not set — audio saved, transcript pending";
+      await ctx.runMutation(api.voiceNotes.patch, {
+        noteId,
+        status: "error",
+        error: reason,
+      });
+      return { ok: false, noteId, reason };
+    }
 
     try {
       const client = new AssemblyAI({ apiKey });
       const transcript = await client.transcripts.transcribe({ audio: audioUrl });
       const text = transcript.text ?? "";
+
+      await ctx.runMutation(api.voiceNotes.patch, {
+        noteId,
+        status: "ready",
+        transcript: text,
+        audioUrl,
+      });
+
       if (text) {
         await ctx.runMutation(api.events.log, {
           leaseId,
@@ -33,9 +65,15 @@ export const transcribeVoiceNote = action({
           detail: text.slice(0, 4000),
         });
       }
-      return { ok: true, text, status: transcript.status };
+      return { ok: true, noteId, text, status: transcript.status };
     } catch (err: any) {
-      return { ok: false, reason: err?.message ?? "assemblyai request failed" };
+      const error = err?.message ?? "assemblyai request failed";
+      await ctx.runMutation(api.voiceNotes.patch, {
+        noteId,
+        status: "error",
+        error,
+      });
+      return { ok: false, noteId, reason: error };
     }
   },
 });

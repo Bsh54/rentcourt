@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
-import type { FindingView, ReportData } from '../lib/types'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { FindingView, LandlordCheckView, MemoryView, ReportData } from '../lib/types'
 
 interface ReportProps {
   data: ReportData
   onRestart: () => void
+  /** Live-only extras (voice note recorder, …) rendered before the restart buttons. */
+  extra?: ReactNode
 }
 
 const formatMoney = (cents: number) => '$' + Math.round(cents / 100).toLocaleString('en-US')
@@ -200,9 +202,127 @@ function LetterCard({ data }: { data: ReportData }) {
   )
 }
 
+/* ---------------- Treg landlord check card ---------------- */
+
+function LandlordCheckCard({
+  check,
+  landlordName,
+}: {
+  check?: LandlordCheckView | null
+  landlordName: string
+}) {
+  const status = check?.status ?? 'pending'
+  const badge =
+    status === 'ok'
+      ? { label: '✓ Treg checked', cls: 'bg-retro-green text-retro-white' }
+      : status === 'error'
+        ? { label: '✕ lookup error', cls: 'bg-retro-red text-retro-white' }
+        : status === 'not_configured'
+          ? { label: '○ key pending', cls: 'bg-retro-white text-retro-black' }
+          : { label: '… pending', cls: 'bg-retro-white text-retro-black' }
+
+  return (
+    <div className="comic-panel overflow-hidden">
+      <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
+        <span className="font-pixel text-[12px] uppercase">🏢 Landlord check</span>
+        <span className="font-retro text-[17px] uppercase tracking-wide">Treg · MCP</span>
+      </div>
+
+      <div className="bg-retro-white px-4 py-3">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span
+            className={`border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${badge.cls}`}
+          >
+            {badge.label}
+          </span>
+          <span className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
+            {landlordName}
+          </span>
+        </div>
+
+        {status === 'ok' && check?.summary ? (
+          <p className="max-h-40 overflow-auto whitespace-pre-wrap font-retro text-[18px] leading-snug text-retro-black/90">
+            {check.summary}
+          </p>
+        ) : status === 'error' ? (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/70">
+            {check?.error ?? 'Treg lookup failed'}
+          </p>
+        ) : status === 'not_configured' ? (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/70">
+            {check?.summary ?? 'Treg not connected yet.'}
+          </p>
+        ) : (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/60">
+            Looking up the landlord record…
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Supermemory card ---------------- */
+
+function MemoryCard({
+  memory,
+  buildingName,
+}: {
+  memory?: MemoryView | null
+  buildingName: string
+}) {
+  const saved = memory?.status === 'saved'
+  return (
+    <div className="comic-panel overflow-hidden">
+      <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
+        <span className="font-pixel text-[12px] uppercase">🧠 We remember you</span>
+        <span className="font-retro text-[17px] uppercase tracking-wide">Supermemory · tenant memory</span>
+      </div>
+
+      <div className="bg-retro-white px-4 py-3">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span
+            className={`border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${
+              saved ? 'bg-retro-green text-retro-white' : 'bg-retro-white text-retro-black'
+            }`}
+          >
+            {saved ? '✓ saved to memory' : '○ local only'}
+          </span>
+          <span className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
+            {buildingName}
+          </span>
+        </div>
+
+        {memory ? (
+          <>
+            <p className="font-retro text-[18px] leading-snug text-retro-black/90">
+              {memory.summary}
+            </p>
+            {Boolean(memory.priorCount) && (
+              <p className="mt-2 font-retro text-[17px] uppercase tracking-wide text-retro-black/70">
+                ⏪ You have reviewed {memory.priorCount} earlier lease
+                {memory.priorCount === 1 ? '' : 's'} from {memory.landlord ?? 'this landlord'} — we remember you.
+              </p>
+            )}
+            {memory.supermemoryId && (
+              <p className="mt-1 font-retro text-[15px] uppercase tracking-wider text-retro-black/45">
+                supermemory id · {String(memory.supermemoryId).slice(0, 18)}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/60">
+            Saving this lease to your tenant memory…
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /* ---------------- report ---------------- */
 
-export default function Report({ data, onRestart }: ReportProps) {
+export default function Report({ data, onRestart, extra }: ReportProps) {
   return (
     <main className="px-4 py-8 md:px-8 md:py-10">
       <div className="mx-auto max-w-5xl">
@@ -266,6 +386,14 @@ export default function Report({ data, onRestart }: ReportProps) {
           </div>
         </div>
 
+        {/* landlord check (Treg) + tenant memory (Supermemory) */}
+        {data.live && (
+          <div className="mb-8 grid gap-5 md:grid-cols-2">
+            <LandlordCheckCard check={data.landlordCheck} landlordName={data.landlordName} />
+            <MemoryCard memory={data.memory} buildingName={data.buildingName} />
+          </div>
+        )}
+
         {/* findings */}
         <section className="mb-10">
           <h2 className="mb-4 flex items-center gap-3 font-pixel text-lg uppercase md:text-xl">
@@ -316,6 +444,9 @@ export default function Report({ data, onRestart }: ReportProps) {
           <LetterCard data={data} />
           <VideoCard data={data} />
         </section>
+
+        {/* live-only extra (voice note recorder) */}
+        {extra && <section className="mb-10">{extra}</section>}
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <button onClick={onRestart} className="btn-pixel-ghost">

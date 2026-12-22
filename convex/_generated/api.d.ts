@@ -18,9 +18,11 @@ import type * as firecrawlLaw from "../firecrawlLaw.js";
 import type * as hedra from "../hedra.js";
 import type * as http from "../http.js";
 import type * as judge from "../judge.js";
+import type * as landlordChecks from "../landlordChecks.js";
 import type * as leases from "../leases.js";
 import type * as letters from "../letters.js";
 import type * as mastraAgents from "../mastraAgents.js";
+import type * as memories from "../memories.js";
 import type * as photon from "../photon.js";
 import type * as profiles from "../profiles.js";
 import type * as rules from "../rules.js";
@@ -30,6 +32,7 @@ import type * as stack from "../stack.js";
 import type * as supermemory from "../supermemory.js";
 import type * as treg from "../treg.js";
 import type * as videos from "../videos.js";
+import type * as voiceNotes from "../voiceNotes.js";
 import type * as workos from "../workos.js";
 
 import type {
@@ -49,9 +52,11 @@ declare const fullApi: ApiFromModules<{
   hedra: typeof hedra;
   http: typeof http;
   judge: typeof judge;
+  landlordChecks: typeof landlordChecks;
   leases: typeof leases;
   letters: typeof letters;
   mastraAgents: typeof mastraAgents;
+  memories: typeof memories;
   photon: typeof photon;
   profiles: typeof profiles;
   rules: typeof rules;
@@ -61,6 +66,7 @@ declare const fullApi: ApiFromModules<{
   supermemory: typeof supermemory;
   treg: typeof treg;
   videos: typeof videos;
+  voiceNotes: typeof voiceNotes;
   workos: typeof workos;
 }>;
 

@@ -128,4 +128,46 @@ export default defineSchema({
     detail: v.optional(v.string()),
     createdAt: v.number(),
   }).index("by_lease", ["leaseId"]),
+
+  /** Treg landlord footprint lookup — persisted so the report can show it. */
+  landlordChecks: defineTable({
+    leaseId: v.id("leases"),
+    provider: v.string(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("ok"),
+      v.literal("not_configured"),
+      v.literal("error"),
+    ),
+    summary: v.optional(v.string()),
+    raw: v.optional(v.string()),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_lease", ["leaseId"]),
+
+  /** Supermemory tenant memory — one row per analysed lease. */
+  memories: defineTable({
+    leaseId: v.id("leases"),
+    status: v.union(v.literal("saved"), v.literal("local")),
+    summary: v.string(),
+    building: v.optional(v.string()),
+    landlord: v.optional(v.string()),
+    violationCount: v.optional(v.number()),
+    totalRecoverableCents: v.optional(v.number()),
+    supermemoryId: v.optional(v.string()),
+    priorCount: v.optional(v.number()),
+    createdAt: v.number(),
+  }).index("by_lease", ["leaseId"]),
+
+  /** AssemblyAI voice notes a tenant records on a lease. */
+  voiceNotes: defineTable({
+    leaseId: v.id("leases"),
+    storageId: v.optional(v.id("_storage")),
+    audioUrl: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("ready"), v.literal("error")),
+    transcript: v.optional(v.string()),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_lease", ["leaseId"]),
 });
