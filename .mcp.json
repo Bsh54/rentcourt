@@ -1,0 +1,7 @@
+﻿{
+  "mcpServers": {
+    "convex": { "command": "npx", "args": ["-y", "convex", "mcp", "start"] },
+    "firecrawl": { "url": "https://mcp.firecrawl.dev" },
+    "treg": { "url": "https://treg.to/mcp" }
+  }
+}

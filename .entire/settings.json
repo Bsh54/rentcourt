@@ -1,0 +1,6 @@
+﻿{
+  "version": 1,
+  "project": "rentcourt",
+  "enabled": true,
+  "ignore": ["node_modules/", "dist/", "convex/_generated/"]
+}
