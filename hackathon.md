@@ -47,9 +47,9 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
 ## Build timeline (Dec 22, 2026, WAT)
 
 - Dec 22 — Read the Build Break rules and judging rubric; designed the product around one
-  defensible, everyday problem (NY tenant rights) with a 5-rule statute rulebook.
-- Dec 22 — Generated the sample NYC lease (18 clauses, 4 traps) → `public/samples/nyc-sample-lease.pdf`;
-  the deterministic rule engine finds 4/4 violations = **$4,700 recoverable**.
+  defensible, everyday problem (NY tenant rights) with a 29-rule statute rulebook, all cited to primary sources.
+- Dec 22 — Generated the sample NYC lease (18 clauses, 7 traps) → `public/samples/nyc-sample-lease.pdf`;
+  the deterministic rule engine finds 7 violations = **$5,415 recoverable**.
 - Dec 22 — Built the retro-pixel UI (Bungee / VT323, thick black borders, hard pixel shadows) —
   landing, live analyzing screen, live report, letter, 30-second video card.
 - Dec 22 — Convex: schema + 12 function modules; `analyzeLease` action runs the full pipeline;
@@ -60,7 +60,7 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
 - Dec 22 — Deployed the front-end to Cloudflare Pages → https://rentcourt.pages.dev.
 - Dec 22 — **Live partner keys wired on the Convex deployment** (RodiumAI, Firecrawl, Hedra):
   Mastra agents run through RodiumAI (Haiku 4.5 for extraction + clause judging, Sonnet 4.6 for
-  the demand letter — all 4 findings come back `engine: "mastra"`, $4,700); Firecrawl scrapes the
+  the demand letter — Mastra adds an LLM explanation on top of the rule engine, $5,415); Firecrawl scrapes the
   5 live nysenate.gov statute pages (`rawMarkdown` + `fetchedAt` stored on every rule); Hedra v3
   accepts the avatar image + narration upload and returns a job id.
 

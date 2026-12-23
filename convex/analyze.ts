@@ -1,13 +1,13 @@
-﻿"use node";
+"use node";
 
 /**
- * RentCourt â€” the analysis pipeline (one Convex action).
+ * RentCourt — the analysis pipeline (one Convex action).
  *
- *   PDF bytes â†’ text â†’ clauses â†’ (Mastra | rule engine) â†’ findings
- *   â†’ demand letter â†’ Hedra recap video â†’ Supermemory profile
+ *   PDF bytes -> text -> clauses -> (Mastra | rule engine) -> findings
+ *   -> demand letter -> Hedra recap video -> Supermemory profile
  *
  * Every step writes to Convex, so the report screen updates live while this
- * runs. The deterministic judge in judge.ts is always the safety net â€” the
+ * runs. The deterministic judge in judge.ts is always the safety net: the
  * pipeline cannot fail on a missing LLM key.
  */
 
@@ -19,7 +19,7 @@ import {
   SAMPLE_LEASE_TEXT,
   buildLetter,
   detectMeta,
-  judgeClause,
+  judgeClauseAll,
   splitClauses,
   type FindingDraft,
 } from "./judge";
@@ -62,7 +62,7 @@ export const analyzeLease = internalAction({
         detail: `Analyzing ${lease.filename}`,
       });
 
-      /* ---------- 1. PDF â†’ text ---------- */
+      /* ---------- 1. PDF -> text ---------- */
       let raw = lease.rawText ?? "";
       if (raw.length < 50 && lease.fileId) {
         const blob = await ctx.storage.get(lease.fileId);
@@ -74,7 +74,7 @@ export const analyzeLease = internalAction({
       await ctx.runMutation(api.leases.patchStatus, {
         leaseId,
         status: "extracting",
-        statusMessage: "Lease read â€” fetching New York law",
+        statusMessage: "Lease read. Fetching New York law",
         rawText: raw,
         pageCount: lease.pageCount ?? 8,
         tenantName: meta.tenantName,
@@ -88,7 +88,7 @@ export const analyzeLease = internalAction({
       await ctx.runMutation(api.findings.clearForLease, { leaseId });
       await ctx.runMutation(api.clauses.clearForLease, { leaseId });
 
-      /* ---------- 3. extract every clause (Mastra â†’ rules fallback) ---------- */
+      /* ---------- 3. extract every clause (Mastra -> rules fallback) ---------- */
       let clauses = await mastraExtractClauses(raw);
       const extractEngine = clauses ? "mastra" : "rules";
       if (!clauses) clauses = splitClauses(raw);
@@ -116,7 +116,7 @@ export const analyzeLease = internalAction({
       await sleep(300);
 
       /* ---------- 4. judge every clause, streaming findings in realtime ---------- */
-      const rulesForJudge = NY_RULES.map((r) => ({
+      const rulesForJudge = NY_RULES.filter((r) => r.active).map((r) => ({
         key: r.key,
         title: r.title,
         requirement: r.requirement,
@@ -126,29 +126,42 @@ export const analyzeLease = internalAction({
 
       const findings: FindingDraft[] = [];
       for (const clause of clauses) {
-        // cheap category prefilter for the LLM: only clauses that could break a rule
-        let finding: FindingDraft | null = null;
-        const mightViolate = /deposit|late|waiv|repair|receipt|cash|fee/i.test(
-          clause.text,
-        );
+        // Deterministic engine runs on every clause: several rules can fire on
+        // the same clause (e.g. late-fee cap + 5-day grace).
+        const deterministic = judgeClauseAll(clause, meta.monthlyRentCents);
+
+        // The LLM reads all 29 rules. Prefilter: clauses that mention at least
+        // one protected topic get a second opinion (and richer explanations).
+        let llmFinding: FindingDraft | null = null;
+        const mightViolate =
+          /deposit|advance|late|fee|charge|waiv|repair|habita|receipt|cash|heat|hot\s+water|smoke|carbon|window|lead|occupan|person|roommate|sublet|sublease|assign|enter|entry|access|notice|evict|increase|raise|renew|attorney|legal|mitigat|terminat|violence|senior|elderly|disab|voucher|section\s*8|children|famil|pet|animal|returned|check|interest|commingl/i.test(
+            clause.text,
+          );
         if (mightViolate) {
-          finding = await mastraJudgeClause(clause, rulesForJudge);
+          llmFinding = await mastraJudgeClause(clause, rulesForJudge);
           // The LLM writes the explanation; the deterministic engine still
           // supplies the dollar estimate when the model leaves it at 0.
-          if (finding && finding.estimatedValueCents === 0) {
-            const ruleFinding = judgeClause(clause, meta.monthlyRentCents);
-            if (ruleFinding) finding.estimatedValueCents = ruleFinding.estimatedValueCents;
+          if (llmFinding && llmFinding.estimatedValueCents === 0) {
+            const sameRule = deterministic.find((d) => d.ruleKey === llmFinding!.ruleKey);
+            const fallback = sameRule ?? deterministic[0];
+            if (fallback) llmFinding.estimatedValueCents = fallback.estimatedValueCents;
           }
         }
-        if (!finding) finding = judgeClause(clause, meta.monthlyRentCents);
 
-        if (finding) {
+        const toAdd: FindingDraft[] = [];
+        if (llmFinding) toAdd.push(llmFinding);
+        for (const d of deterministic) {
+          if (llmFinding && d.ruleKey === llmFinding.ruleKey) continue;
+          toAdd.push(d);
+        }
+
+        for (const finding of toAdd) {
           findings.push(finding);
           await ctx.runMutation(api.findings.addOne, {
             ...finding,
             leaseId,
           });
-          await sleep(260); // one row at a time â€” the report fills up live
+          await sleep(220); // one row at a time, the report fills up live
         }
       }
 
@@ -159,7 +172,7 @@ export const analyzeLease = internalAction({
       await ctx.runMutation(api.leases.patchStatus, {
         leaseId,
         status: "comparing",
-        statusMessage: `${findings.length} violations Â· $${Math.round(totalRecoverable / 100).toLocaleString("en-US")} recoverable`,
+        statusMessage: `${findings.length} violations · $${Math.round(totalRecoverable / 100).toLocaleString("en-US")} recoverable`,
         clausesChecked: clauses.length,
         totalRecoverableCents: totalRecoverable,
       });
@@ -170,7 +183,7 @@ export const analyzeLease = internalAction({
       });
       await sleep(300);
 
-      /* ---------- 5. demand letter (Mastra letterWriter â†’ template fallback) ---------- */
+      /* ---------- 5. demand letter (Mastra letterWriter -> template fallback) ---------- */
       const letterInput = {
         tenantName: meta.tenantName,
         landlordName: meta.landlordName,
@@ -204,7 +217,7 @@ export const analyzeLease = internalAction({
       /* ---------- 6. Hedra recap video + Supermemory profile (background) ---------- */
       const firstName = meta.tenantName.split(" ")[0];
       const script = [
-        `Hi ${firstName} â€” I just read your lease for ${meta.buildingName}.`,
+        `Hi ${firstName}. I just read your lease for ${meta.buildingName}.`,
         `${findings.length} clauses break New York law.`,
         ...findings.map((f) => `Clause ${f.clauseNumber}: ${f.title}.`),
         `That is $${Math.round(totalRecoverable / 100).toLocaleString("en-US")} on the table. Your letter is ready to send.`,
@@ -245,6 +258,3 @@ export const analyzeLease = internalAction({
     }
   },
 });
-
-
-

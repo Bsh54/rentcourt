@@ -38,10 +38,26 @@ export const FINDINGS: Finding[] = [
     title: 'Security deposit is 2 months, NY allows 1',
     explanation:
       "New York caps the security deposit at one month's rent. You are being asked for two, that's $2,300 you should not have to hand over.",
-    citation: 'NY GOL § 7-108(1-a) (HSTPA 2019)',
+    citation: 'NY GOL § 7-108(1-a)(a) (HSTPA 2019)',
     sourceUrl: 'https://www.nysenate.gov/legislation/laws/GOB/7-108',
     sourceLabel: 'nysenate.gov',
     estimatedValueCents: 230000,
+  },
+  {
+    id: 'f-roommate',
+    clauseNumber: 5,
+    page: 2,
+    quote:
+      'No person other than the Tenant and those listed in Exhibit A may occupy the Premises.',
+    verdict: 'violation',
+    severity: 'medium',
+    title: 'Occupancy is restricted to the names on the lease',
+    explanation:
+      'A lease cannot limit occupancy to the tenant and immediate family only. A tenant living there as their primary residence may have one additional occupant and their dependent children.',
+    citation: 'NY RPL § 235-f',
+    sourceUrl: 'https://www.nysenate.gov/legislation/laws/RPP/235-F',
+    sourceLabel: 'nysenate.gov',
+    estimatedValueCents: 50000,
   },
   {
     id: 'f-repairs-waiver',
@@ -91,6 +107,37 @@ export const FINDINGS: Finding[] = [
     sourceLabel: 'nysenate.gov',
     estimatedValueCents: 20000,
   },
+  {
+    id: 'f-late-grace',
+    clauseNumber: 9,
+    page: 3,
+    quote:
+      'If rent is not received by the first (1st) day of the month, Tenant shall pay a late charge of ten percent (10%) of the monthly rent for each day it remains unpaid.',
+    verdict: 'violation',
+    severity: 'medium',
+    title: 'Late fee kicks in after 1 day, NY gives 5',
+    explanation:
+      'A late fee may not be charged unless the rent is still unpaid five days after the due date. A late fee that starts on day one is early.',
+    citation: 'NY RPL § 238-a(2)',
+    sourceUrl: 'https://www.nysenate.gov/legislation/laws/RPP/238-A',
+    sourceLabel: 'nysenate.gov',
+    estimatedValueCents: 20000,
+  },
+  {
+    id: 'f-returned-check',
+    clauseNumber: 10,
+    page: 3,
+    quote: 'Tenant shall pay $35 for each returned check.',
+    verdict: 'violation',
+    severity: 'medium',
+    title: 'Returned check fee is $35, NY caps it at $20',
+    explanation:
+      'New York caps a returned-check fee at $20 (or the actual cost to the landlord, if proven). $35 is $15 over the cap.',
+    citation: 'NY RPL § 238-a(2-a); NY GOL § 5-328(3)',
+    sourceUrl: 'https://www.nysenate.gov/legislation/laws/RPP/238-A',
+    sourceLabel: 'nysenate.gov',
+    estimatedValueCents: 1500,
+  },
 ]
 
 export const OK_CLAUSES = [
@@ -113,13 +160,17 @@ I am writing regarding the residential lease for Apartment 4B at Maple Apartment
 
 After reviewing the lease against New York State law, I have identified the following clauses that violate tenant protections:
 
-1. Clause 4: Security deposit. The lease requires a security deposit of two (2) months' rent ($4,600). New York law caps the security deposit at one month's rent (NY GOL § 7-108(1-a)). Please reduce the deposit to $2,300.
+1. Clause 4: Security deposit. The lease requires a security deposit of two (2) months' rent ($4,600). New York law caps the security deposit at one month's rent (NY GOL § 7-108(1-a)(a)). Please reduce the deposit to $2,300.
 
-2. Clause 9: Late charge. The lease imposes a late charge of 10% of the monthly rent for each day rent remains unpaid. New York law caps late fees at the lesser of $50 or 5% of the monthly rent (NY RPL § 238-a(2)).
+2. Clause 5: Occupants. The lease bars anyone but the Tenant and the names in Exhibit A. New York law lets a tenant keep one additional occupant and their dependent children (NY RPL § 235-f).
 
-3. Clause 12: Return of deposit. The lease provides for return of the security deposit within 60 days after move-out. New York law requires return within 14 days (NY GOL § 7-108(1-a)).
+3. Clause 9: Late charge. The lease imposes a late charge of 10% of the monthly rent for each day rent remains unpaid, starting on day one. New York caps late fees at the lesser of $50 or 5% and bars any fee until the rent is 5 days late (NY RPL § 238-a(2)).
 
-4. Clause 15: Repairs. The lease waives the tenant's right to demand repairs. The warranty of habitability cannot be waived (NY RPL § 235-b).
+4. Clause 10: Returned check. The lease charges $35 per returned check. New York caps the fee at $20 (NY RPL § 238-a(2-a)).
+
+5. Clause 12: Return of deposit. The lease provides for return of the security deposit within 60 days after move-out. New York law requires return within 14 days (NY GOL § 7-108(1-a)(e)).
+
+6. Clause 15: Repairs. The lease waives the tenant's right to demand repairs. The warranty of habitability cannot be waived (NY RPL § 235-b).
 
 Please confirm in writing that these clauses will be amended.
 

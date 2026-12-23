@@ -18,6 +18,7 @@ import {
   type ClauseDraft,
   type FindingDraft,
 } from "./judge";
+import { sourceLabel } from "./rulesData";
 
 /**
  * LLM provider — RodiumAI gateway (OpenAI-compatible endpoint at
@@ -68,6 +69,10 @@ const JUDGE_INSTRUCTIONS = `You are a New York tenant-rights analyst. You receiv
 Answer ONLY with JSON, using exactly this shape:
 {"verdict":"violation"|"unclear","ruleKey":"ny_...","severity":"high"|"medium"|"low","title":"<the violation in 6-9 words, e.g. 'Deposit return takes 60 days, not 14'>","explanation":"<2 sentences>","citation":"...","sourceUrl":"...","estimatedValueCents":0}
 Use ONLY the rules and citations you were given. If no rule applies, verdict = "unclear". Never invent a statute.
+Before flagging, check that the clause actually contradicts the rule:
+- Subletting "with the landlord's prior written consent" is compliant. Flag only an outright ban or consent withheld arbitrarily.
+- A grace period of 5 days or more, a fee of $20 or less, a 14-day (or longer) deposit return and a 1-month deposit are compliant.
+- Ignore boilerplate: governing law, entire agreement, insurance, ACH payment, standard entry on reasonable notice.
 Do not use em dashes. Use commas, colons or full stops.`;
 
 const LETTER_INSTRUCTIONS = `You write formal demand letters to New York landlords.
@@ -174,7 +179,7 @@ export async function mastraJudgeClause(
       evidenceQuote: clause.text,
       citation: rule.citation,
       sourceUrl: rule.sourceUrl,
-      sourceLabel: "nysenate.gov",
+      sourceLabel: sourceLabel(rule.sourceUrl),
       estimatedValueCents: Number.isFinite(Number(p.estimatedValueCents))
         ? Math.max(0, Math.round(Number(p.estimatedValueCents)))
         : 0,

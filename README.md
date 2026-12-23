@@ -15,7 +15,7 @@ This is the **front-end prototype**, fully clickable, with the sample NYC lease 
 | --- | --- | --- |
 | Landing | `src/components/Landing.tsx` | Hero, 4-step "How it works", live sample output, features, audience, FAQ, yellow CTA band, footer |
 | Analyzing | `src/components/Analyzing.tsx` | 6-step pipeline animation (~6 s) then hands off to the report |
-| Report | `src/components/Report.tsx` | Verdict panel ($4,700 recoverable), 4 finding cards with citations, OK clauses, demand letter (copy / download), 30 s avatar video card with captions |
+| Report | `src/components/Report.tsx` | Verdict panel ($5,415 recoverable), 7 finding cards with citations, OK clauses, demand letter (copy / download), 30 s avatar video card with captions |
 
 Design system copied from `comiccreator.ai`: Bungee + VT323 + Space Grotesk, 3–4px black
 borders, hard pixel shadows (`4px 4px 0 #000`), square corners, yellow accent `hsl(47 100% 58%)`,
@@ -33,7 +33,7 @@ npm run build    # type-check + production build
 ## Demo flow (what a judge sees in 30 s)
 
 1. Land on hero → click **See a sample report** (or the header "Sample report")
-2. Report opens: **$4,700 recoverable · 4 violations / 18 clauses**
+2. Report opens: **$5,415 recoverable · 7 violations / 18 clauses**
 3. Clause 4 (deposit 2 months → NY GOL § 7-108(1-a)) — $2,300
    Clause 15 (waive repairs → NY RPL § 235-b) — $1,200
    Clause 12 (deposit return 60 days → GOL § 7-108) — $1,000
@@ -49,8 +49,8 @@ convex/
   schema.ts          users · leases · clauses · rules · findings · letters · profiles · videos · events
   stack.ts           partner proof hub (packages, env names, hosts, files)
   analyze.ts         the pipeline action: PDF → text → clauses → judge → letter → video/profile
-  judge.ts           deterministic NY rule engine (4/4 findings, $4,700) + clause splitter + letter
-  rulesData.ts       5 NY rules with citations (GOL § 7-108, RPL § 238-a, RPL § 235-b)
+  judge.ts           deterministic NY rule engine (7 findings, $5,415) + clause splitter + letter
+  rulesData.ts       29 NY rules with citations (GOL § 7-108, RPL § 238-a, RPL § 235-b, NYC Admin Code § 27-2029 …)
   mastraAgents.ts    Mastra: clauseExtractor · clauseJudge · letterWriter — LLM via the RodiumAI gateway (Claude Haiku 4.5 / Sonnet 4.6)
   firecrawlLaw.ts    Firecrawl refresh of the live nysenate.gov statute pages
   hedra.ts           Hedra v3 avatar recap video (Rodium TTS narration → /files upload → hedra-avatar job → poll)
@@ -67,9 +67,9 @@ Flow: **Upload PDF** or **See a sample report** → `leases.startSample` / `crea
 `done` the Report screen reads `leases.get`, `findings.listByLease`, `clauses.listByLease`,
 `letters.getByLease`, `videos.getByLease` in realtime (poll-free Convex subscriptions).
 
-Tested end-to-end against the deployment: sample (18 clauses → 4 findings → $4,700 → letter, ~21 s)
-and a real PDF upload (pdf-parse v1 in the Convex Node runtime) both return the same 4 findings.
-With the live keys, all 4 findings come back `engine: "mastra"` (RodiumAI Claude), the demand letter
+Tested end-to-end against the deployment: sample (18 clauses → 7 findings → $5,415 → letter, ~35 s)
+and a real PDF upload (pdf-parse v1 in the Convex Node runtime) both return the same 7 findings.
+With the live keys, the Mastra agent (RodiumAI Claude) explains the findings and writes the demand letter
 is written by Sonnet 4.6, and Firecrawl refreshes the 5 nysenate.gov statute pages (`rawMarkdown` +
 `fetchedAt`). Without partner keys every integration fails soft (deterministic engine + template letter).
 

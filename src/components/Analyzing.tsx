@@ -25,15 +25,15 @@ const PIPELINE = [
   },
   {
     label: 'Fetching New York law',
-    detail: 'nysenate.gov · GOL § 7-108 · RPL § 238-a · RPL § 235-b',
+    detail: 'nysenate.gov + nyc.gov · 29 NY rules loaded',
   },
   {
     label: 'Reading every clause',
-    detail: '18 clauses found · 4 flagged for review',
+    detail: '18 clauses found · 7 flagged for review',
   },
   {
     label: 'Checking against NY rules',
-    detail: '4 violations · $4,700 recoverable',
+    detail: '7 violations · $5,415 recoverable',
   },
   {
     label: 'Writing your letter',

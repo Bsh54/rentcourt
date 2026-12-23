@@ -70,7 +70,7 @@ const DEFAULT_CAPTIONS = [
   'Hi Sara. I just read your lease for Maple Apartments.',
   'Clause 4 asks for two months of deposit. New York allows one. That is $2,300.',
   'Clause 15 makes you waive repairs. The warranty of habitability cannot be waived.',
-  '4 violations. $4,700 on the table. Your letter is ready to send.',
+  '7 violations. $5,415 on the table. Your letter is ready to send.',
 ]
 
 function splitScript(script?: string): string[] {

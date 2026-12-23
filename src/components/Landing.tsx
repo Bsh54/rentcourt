@@ -174,6 +174,11 @@ export default function Landing({ onStart, onSample }: LandingProps) {
               {SAMPLE_LEASE.building} · {SAMPLE_LEASE.filename} ·{' '}
               {SAMPLE_LEASE.clausesChecked} clauses checked
             </p>
+            <p className="max-w-2xl text-xs font-bold uppercase tracking-wide text-retro-black/50">
+              29 New York rules: deposits, fees, late charges, habitability, heat, hot water,
+              smoke and CO detectors, window guards, lead paint, entry, roommates, sublet,
+              notices, eviction, discrimination
+            </p>
           </div>
 
           <div className="mb-6 flex flex-wrap items-center justify-center gap-3">

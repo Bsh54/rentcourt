@@ -35,7 +35,7 @@ export function staticReportData(): ReportData {
       text: c.text,
     })),
     letter: {
-      subject: "Lease at Maple Apartments: 4 clauses that violate New York law",
+      subject: "Lease at Maple Apartments: 7 clauses that violate New York law",
       body: LETTER_BODY,
     },
     video: { status: "pending" },
