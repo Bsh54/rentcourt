@@ -4,7 +4,7 @@ Lease review for New York renters. Upload a lease PDF, RentCourt reads every cla
 York tenant law, cites the statute each clause breaks, prices the violation, writes the demand
 letter to send, records a 30-second avatar summary and follows up on iMessage.
 
-Built for **Build Break** (Convex hackathon, deadline Sun Dec 27, 23:59 PT).
+Built for **Build Break** (Convex, Dec 14 – Jan 15, 2027; weekly entries close Sunday 11:59 PM PT, final deadline Fri Jan 15, 2027, 5:00 PM PT).
 
 - Live: https://rentcourt.pages.dev
 - Repo: https://github.com/Bsh54/rentcourt
@@ -108,7 +108,7 @@ Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`,
 | Convex | `convex/` | reactive DB, file storage, actions, realtime report | live |
 | RodiumAI | `mastraAgents.ts`, `hedra.ts` | LLM gateway for Mastra (`zai/glm-4.7-flash`) and TTS | live |
 | Mastra | `mastraAgents.ts` | `clauseExtractor` · `clauseJudge` · `letterWriter` agents | live |
-| Firecrawl | `firecrawlLaw.ts` | live scraping of the statute pages (15 sources) | live |
+| Firecrawl | `firecrawlLaw.ts` | live scraping of the statute pages (15 sources) | live (credits at 0, seeded rules fallback) |
 | Hedra | `hedra.ts` | avatar recap video (v3 API) | key + uploads + job OK, wallet top-up pending |
 | Supermemory | `supermemory.ts` | tenant memory and landlord history | live |
 | AssemblyAI | `assemblyai.ts` | voice-note transcription | live |
@@ -161,7 +161,8 @@ player still complete the demo.
 - Sample pipeline: 18 clauses → 7 findings → **$5,415 recoverable** → demand letter → video job, ~25–35 s.
 - Real PDF upload: `leases.create` → `generateUploadUrl` → upload → `attachFile` → same 7 findings
   (pdf-parse runs in the Convex Node runtime).
-- Firecrawl: all 29 rules get `rawMarkdown` + `fetchedAt` from their source page.
+- Firecrawl: all 29 rules get `rawMarkdown` + `fetchedAt` from their source page when credits are available; otherwise the seeded rules are used.
+- WorkOS: sign-in creates a `users` row and attaches new leases to that `userId`.
 - Treg: landlord check returns real NYC owner/violation results for Maple Holdings LLC.
 - Supermemory: memory document saved and a Supermemory id is returned.
 - AssemblyAI: voice-note upload is transcribed end to end.

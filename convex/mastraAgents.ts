@@ -44,8 +44,8 @@ function modelConfig(modelId: string): any {
   return modelId;
 }
 
-// Clause extraction + clause judging run on Claude Haiku (fast, cheap);
-// the demand letter runs on Claude Sonnet (the part the tenant actually sends).
+// Defaults: Claude Haiku for extraction + judging, Claude Sonnet for the letter.
+// AI_MODEL / AI_MODEL_LETTER override both (the deployment runs zai/glm-4.7-flash).
 const JUDGE_MODEL =
   process.env.AI_MODEL || "anthropic/claude-haiku-4-5-20251001";
 const LETTER_MODEL =

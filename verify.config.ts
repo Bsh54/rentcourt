@@ -10,7 +10,7 @@ export default {
         { action: "open", url: "/" },
         { action: "click", text: "See a sample report" },
         { action: "waitFor", text: "Reading your lease" },
-        { action: "waitFor", text: "$4,700", timeoutMs: 30000 },
+        { action: "waitFor", text: "$5,415", timeoutMs: 30000 },
         { action: "assertVisible", text: "Letter to your landlord" },
       ],
     },

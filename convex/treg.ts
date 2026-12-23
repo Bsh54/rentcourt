@@ -4,10 +4,10 @@
  * RentCourt — Treg landlord check.
  *
  * Treg (https://treg.to) is an MCP server that catalogs thousands of APIs.
- * We call its `call` tool with the `anyapi.google.search_100` endpoint to
- * pull the landlord's public footprint (building violations, owner records,
- * lawsuits…) for the landlord named on the lease. The result is persisted
- * per lease (landlordChecks) so the Report shows a "Landlord check" card.
+ * We call its routed web search endpoint `treg.web.search:free` to pull the
+ * landlord's public footprint (building violations, owner records, lawsuits…)
+ * for the landlord named on the lease. The result is persisted per lease
+ * (landlordChecks) so the Report shows a "Landlord check" card.
  *
  * Treg auth: `Authorization: Bearer <TREG_TOKEN>` (per-org token).
  */
