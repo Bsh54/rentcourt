@@ -1,91 +1,175 @@
 # RentCourt — Know what you're signing.
 
-Lease review for New York renters. Drop in a PDF lease → we fetch NY tenant law, read every
-clause, cite the statute each one breaks, price what it costs you, write the letter to send,
-and record a 30-second avatar summary.
+Lease review for New York renters. Upload a lease PDF, RentCourt reads every clause against New
+York tenant law, cites the statute each clause breaks, prices the violation, writes the demand
+letter to send, records a 30-second avatar summary and follows up on iMessage.
 
-Built for **Build Break** (Convex hackathon, deadline **Sun Dec 27, 23:59 PT**).
+Built for **Build Break** (Convex hackathon, deadline Sun Dec 27, 23:59 PT).
 
-## What's in the box right now
+- Live: https://rentcourt.pages.dev
+- Repo: https://github.com/Bsh54/rentcourt
+- Build log: [`hackathon.md`](./hackathon.md)
+- Convex deployment: `https://expert-marten-823.convex.cloud`
 
-This is the **front-end prototype**, fully clickable, with the sample NYC lease hard-coded in
-`src/data/sample.ts`:
+---
 
-| Screen | File | What it does |
-| --- | --- | --- |
-| Landing | `src/components/Landing.tsx` | Hero, 4-step "How it works", live sample output, features, audience, FAQ, yellow CTA band, footer |
-| Analyzing | `src/components/Analyzing.tsx` | 6-step pipeline animation (~6 s) then hands off to the report |
-| Report | `src/components/Report.tsx` | Verdict panel ($5,415 recoverable), 7 finding cards with citations, OK clauses, demand letter (copy / download), 30 s avatar video card with captions |
+## 1. What it does
 
-Design system copied from `comiccreator.ai`: Bungee + VT323 + Space Grotesk, 3–4px black
-borders, hard pixel shadows (`4px 4px 0 #000`), square corners, yellow accent `hsl(47 100% 58%)`,
-`.btn-pixel`, `.comic-panel`, `.scanlines`, `.pixel-grid`. Tokens live in `src/index.css` and
-`tailwind.config.js`.
-
-## Run it
-
-```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check + production build
+```
+Lease PDF ──▶ Firecrawl (live NY statutes) ──▶ clause extraction
+         ──▶ 29-rule judge + Mastra/RodiumAI ──▶ findings, citations, dollars
+         ──▶ demand letter ──▶ Hedra avatar video ──▶ Supermemory profile ──▶ iMessage
 ```
 
-## Demo flow (what a judge sees in 30 s)
+Every finding carries:
 
-1. Land on hero → click **See a sample report** (or the header "Sample report")
-2. Report opens: **$5,415 recoverable · 7 violations / 18 clauses**
-3. Clause 4 (deposit 2 months → NY GOL § 7-108(1-a)) — $2,300
-   Clause 15 (waive repairs → NY RPL § 235-b) — $1,200
-   Clause 12 (deposit return 60 days → GOL § 7-108) — $1,000
-   Clause 9 (late fee 10%/day → RPL § 238-a(2)) — $200
-4. Copy letter → Play video
+- the clause quoted verbatim, with clause number and page
+- the exact New York statute or NYC Admin Code section it breaks
+- a link to the primary source it came from
+- a dollar value for what the violation costs the tenant
+- a plain-English explanation, written by the Mastra agent on RodiumAI
 
-## Backend — Convex (wired)
+No black box, no "AI says so".
 
-Live: **https://rentcourt.pages.dev** (Cloudflare Pages) · Convex deployment: `https://expert-marten-823.convex.cloud` (`.env.local` → `VITE_CONVEX_URL`).
+---
+
+## 2. The New York rulebook — 29 rules
+
+All rules live in `convex/rulesData.ts`, are cited in `convex/judge.ts` and are refreshed live
+by Firecrawl from 15 primary-source pages (nysenate.gov + the NYC Housing Maintenance Code PDF).
+
+| Category | Rules | Examples |
+| --- | --- | --- |
+| Deposit | 6 | 1-month cap, advance rent in the same cap, 14-day return, no wear-and-tear deductions, trust account (GOL § 7-108, § 7-103) |
+| Fees & late charges | 6 | late fee ≤ min($50, 5%), 5-day grace, returned check ≤ $20, application fee ≤ $20, pet fee, cash receipt (RPL § 238-a, § 235-e) |
+| Habitability, repairs, living conditions | 7 | warranty of habitability, heat Oct 1–May 31, hot water 120°F, smoke/CO detectors, window guards, lead paint, entry rules (RPL § 235-b, NYC § 27-2029, § 27-2031, § 27-2045, § 27-2043.1, § 27-2056.1, § 27-2008) |
+| Occupancy | 2 | roommate law, sublet consent not unreasonably withheld (RPL § 235-f, § 226-b) |
+| Notices, eviction, termination | 6 | 30/60/90-day rent increase notice, 14-day rent demand, reciprocal attorney fees, duty to mitigate, DV termination, 62+ termination (RPL § 226-c, RPAPL § 711(2), RPL § 234, § 227-e, § 227-c, § 227-a) |
+| Discrimination | 2 | Section 8 / source of income, families with children (Exec. Law § 296(2)(a)) |
+
+The judge can emit several findings for one clause (for example a late-fee clause that breaks both
+the cap and the 5-day grace period).
+
+---
+
+## 3. Screens
+
+| Screen | File | What it shows |
+| --- | --- | --- |
+| Landing | `src/components/Landing.tsx` | hero, how it works, live sample report, features, audience, FAQ, CTA |
+| Analyzing | `src/components/Analyzing.tsx` | live pipeline progress, streamed from Convex `leases.get` + `events` |
+| Report | `src/components/Report.tsx` | verdict panel, finding cards with citations, OK clauses, demand letter, avatar video, landlord check, tenant memory, voice note recorder |
+
+Reads are Convex realtime subscriptions: the report fills itself while the pipeline runs.
+
+---
+
+## 4. Architecture
 
 ```
 convex/
   schema.ts          users · leases · clauses · rules · findings · letters · profiles · videos · events
-  stack.ts           partner proof hub (packages, env names, hosts, files)
-  analyze.ts         the pipeline action: PDF → text → clauses → judge → letter → video/profile
-  judge.ts           deterministic NY rule engine (7 findings, $5,415) + clause splitter + letter
-  rulesData.ts       29 NY rules with citations (GOL § 7-108, RPL § 238-a, RPL § 235-b, NYC Admin Code § 27-2029 …)
-  mastraAgents.ts    Mastra: clauseExtractor · clauseJudge · letterWriter — LLM via the RodiumAI gateway (Claude Haiku 4.5 / Sonnet 4.6)
-  firecrawlLaw.ts    Firecrawl refresh of the live nysenate.gov statute pages
-  hedra.ts           Hedra v3 avatar recap video (Rodium TTS narration → /files upload → hedra-avatar job → poll)
-  photon.ts / http.ts / agent.ts   Photon iMessage bot (Convex component, webhook, reply handler)
-  supermemory.ts     Supermemory tenant profile
+  analyze.ts         pipeline action: PDF → text → clauses → judge → letter → video / profile / Treg
+  judge.ts           deterministic NY rule engine (29 rules, multi-finding) + clause splitter + letter
+  rulesData.ts       29 cited rules (GOL, RPL, RPAPL, Exec. Law, NYC Admin Code)
+  mastraAgents.ts    Mastra agents: clauseExtractor · clauseJudge · letterWriter (RodiumAI)
+  firecrawlLaw.ts    refresh of 15 live statute pages shared by the 29 rules
+  hedra.ts           Hedra v3 avatar video: Rodium TTS → /files upload → hedra-avatar job → poll
+  supermemory.ts     tenant memory + profile
   assemblyai.ts      voice-note transcription
-  workos.ts          WorkOS AuthKit authorization URL
-  treg.ts            Treg landlord footprint lookup
-  sentry.ts          Sentry error reporting
+  treg.ts            landlord footprint lookup via Treg MCP
+  photon.ts          iMessage bot (Convex component)
+  http.ts / agent.ts Photon webhook route + reply handler
+  workos.ts          AuthKit sign-in URL
+  sentry.ts          error reporting
+  stack.ts           partner proof hub: packages, env names, hosts, files
+
+src/
+  components/        Landing · Analyzing · Report · LiveReport · VoiceNoteCard · Upload · Footer · Icon
+  lib/               types · reportData · convex client
+  data/sample.ts     static sample payload used by the landing preview
+
+scripts/
+  test-live.mjs      end-to-end sample pipeline against the deployment
+  test-extras.mjs    Treg · Supermemory · voice notes · video
+  test-voice.mjs     AssemblyAI transcription test
 ```
 
-Flow: **Upload PDF** or **See a sample report** → `leases.startSample` / `create+generateUploadUrl+attachFile`
-→ `analyzeLease` runs → the Analyzing screen reads `leases.get` + `events` live → when status is
-`done` the Report screen reads `leases.get`, `findings.listByLease`, `clauses.listByLease`,
-`letters.getByLease`, `videos.getByLease` in realtime (poll-free Convex subscriptions).
+Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`, `events`,
+`profiles`, `landlordChecks`, `memories`, `voiceNotes`, `stack`.
 
-Tested end-to-end against the deployment: sample (18 clauses → 7 findings → $5,415 → letter, ~35 s)
-and a real PDF upload (pdf-parse v1 in the Convex Node runtime) both return the same 7 findings.
-With the live keys, the Mastra agent (RodiumAI Claude) explains the findings and writes the demand letter
-is written by Sonnet 4.6, and Firecrawl refreshes the 5 nysenate.gov statute pages (`rawMarkdown` +
-`fetchedAt`). Without partner keys every integration fails soft (deterministic engine + template letter).
+---
 
-## Next
+## 5. Partner stack
 
-- [x] Add partner API keys (`npx convex env set ...`): RODIUM_API_KEY (+ AI_MODEL), FIRECRAWL_API_KEY, HEDRA_API_KEY
-- [x] Deploy front-end → https://rentcourt.pages.dev
-- [x] Public GitHub repo + `hackathon.md` (`### Before Build Break`) + `verify.config.ts` (Revyl) + `.entire/settings.json`
-- [x] Add remaining keys: SUPERMEMORY, ASSEMBLYAI, WORKOS, TREG, SENTRY, PHOTON
-- [ ] WorkOS login UI + Photon phone number (keys/webhook set)
-- [ ] Top up Hedra API wallet ($0.73 / video) → avatar mp4 renders
-- [ ] 30 s demo video, submit before Sun Dec 27 23:59 PT
+| Partner | Where | Role | State |
+| --- | --- | --- | --- |
+| Convex | `convex/` | reactive DB, file storage, actions, realtime report | live |
+| RodiumAI | `mastraAgents.ts`, `hedra.ts` | LLM gateway for Mastra (`zai/glm-4.7-flash`) and TTS | live |
+| Mastra | `mastraAgents.ts` | `clauseExtractor` · `clauseJudge` · `letterWriter` agents | live |
+| Firecrawl | `firecrawlLaw.ts` | live scraping of the statute pages (15 sources) | live |
+| Hedra | `hedra.ts` | avatar recap video (v3 API) | key + uploads + job OK, wallet top-up pending |
+| Supermemory | `supermemory.ts` | tenant memory and landlord history | live |
+| AssemblyAI | `assemblyai.ts` | voice-note transcription | live |
+| Treg | `treg.ts` | landlord footprint (MCP, `treg.web.search:free`) | live |
+| WorkOS | `workos.ts` | AuthKit sign-in | keys set, login UI pending |
+| Photon | `photon.ts`, `http.ts`, `agent.ts` | iMessage channel | webhook set, phone verification pending |
+| Sentry | `sentry.ts` | pipeline error reporting | DSN set |
+| Revyl | `verify.config.ts` | flow verification config | declared |
+| Entire | `.entire/settings.json` | session logging | declared |
+| Git Cafe | `hackathon.md` | structured build log | declared |
 
-## Stack declared
+---
 
-Convex · Firecrawl · Mastra · Hedra · Photon · Supermemory · AssemblyAI · WorkOS · Treg · Sentry ·
-Revyl · Entire · Instabox · Anchor Browser · Daytona · Composio · Git Cafe
+## 6. Run locally
 
-AI gateway: RodiumAI (`api.rodiumai.io` — Claude Haiku 4.5 / Sonnet 4.6 + TTS).
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build
+npx convex dev     # push Convex functions to the dev deployment
+```
+
+Front-end deploy (Cloudflare Pages):
+
+```bash
+VITE_BASE="/" npm run build
+npx wrangler pages deploy dist --project-name rentcourt --branch main
+```
+
+---
+
+## 7. Environment variables (Convex deployment)
+
+```
+RODIUM_API_KEY        RODIUM_BASE_URL     AI_MODEL            AI_MODEL_LETTER
+FIRECRAWL_API_KEY     HEDRA_API_KEY       SUPERMEMORY_API_KEY ASSEMBLYAI_API_KEY
+TREG_TOKEN            WORKOS_API_KEY      WORKOS_CLIENT_ID    SENTRY_DSN
+PHOTON_API_KEY        PHOTON_PROJECT_ID   PHOTON_WEBHOOK_SECRET PHOTON_WEBHOOK_URL
+```
+
+Set with `npx convex env set NAME value`. The front-end only needs `VITE_CONVEX_URL` in `.env.local`.
+
+Every partner fails soft: without a key, the deterministic rule engine, template letter and caption
+player still complete the demo.
+
+---
+
+## 8. Testing
+
+- Sample pipeline: 18 clauses → 7 findings → **$5,415 recoverable** → demand letter → video job, ~25–35 s.
+- Real PDF upload: `leases.create` → `generateUploadUrl` → upload → `attachFile` → same 7 findings
+  (pdf-parse runs in the Convex Node runtime).
+- Firecrawl: all 29 rules get `rawMarkdown` + `fetchedAt` from their source page.
+- Treg: landlord check returns real NYC owner/violation results for Maple Holdings LLC.
+- Supermemory: memory document saved and a Supermemory id is returned.
+- AssemblyAI: voice-note upload is transcribed end to end.
+
+---
+
+## 9. Design
+
+Retro pixel / comic style: Bungee + VT323 + Space Grotesk, 3–4px black borders, hard pixel
+shadows (`4px 4px 0 #000`), square corners, yellow accent `hsl(47 100% 58%)`. Utility classes
+`.btn-pixel`, `.comic-panel`, `.scanlines`, `.pixel-grid`. Tokens in `src/index.css` and
+`tailwind.config.js`; icons are inline SVG (`src/components/Icon.tsx`).
