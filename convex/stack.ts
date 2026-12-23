@@ -69,7 +69,8 @@ export const PARTNER_EVIDENCE = {
   workos: {
     package: "@workos-inc/node",
     env: ["WORKOS_API_KEY", "WORKOS_CLIENT_ID"],
-    files: ["convex/workos.ts"],
+    host: "api.workos.com",
+    files: ["convex/workos.ts", "convex/users.ts"],
   },
   treg: {
     env: ["TREG_TOKEN"],
@@ -110,6 +111,7 @@ export const PARTNER_HOSTS = [
   "api.photon.codes",
   "api.supermemory.ai",
   "api.assemblyai.com",
+  "api.workos.com",
   "treg.to/mcp",
 ] as const;
 

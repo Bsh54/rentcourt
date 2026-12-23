@@ -80,7 +80,8 @@ convex/
   treg.ts            landlord footprint lookup via Treg MCP
   photon.ts          iMessage bot (Convex component)
   http.ts / agent.ts Photon webhook route + reply handler
-  workos.ts          AuthKit sign-in URL
+  workos.ts          AuthKit sign-in: authorize URL + code exchange
+  users.ts           WorkOS identity → users table (leases attach by userId)
   sentry.ts          error reporting
   stack.ts           partner proof hub: packages, env names, hosts, files
 
@@ -96,7 +97,7 @@ scripts/
 ```
 
 Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`, `events`,
-`profiles`, `landlordChecks`, `memories`, `voiceNotes`, `stack`.
+`profiles`, `landlordChecks`, `memories`, `voiceNotes`, `users`, `workos`, `stack`.
 
 ---
 
@@ -112,7 +113,7 @@ Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`,
 | Supermemory | `supermemory.ts` | tenant memory and landlord history | live |
 | AssemblyAI | `assemblyai.ts` | voice-note transcription | live |
 | Treg | `treg.ts` | landlord footprint (MCP, `treg.web.search:free`) | live |
-| WorkOS | `workos.ts` | AuthKit sign-in | keys set, login UI pending |
+| WorkOS | `workos.ts`, `users.ts` | AuthKit sign-in, leases linked to `userId` | live |
 | Photon | `photon.ts`, `http.ts`, `agent.ts` | iMessage channel | webhook set, phone verification pending |
 | Sentry | `sentry.ts` | pipeline error reporting | DSN set |
 | Revyl | `verify.config.ts` | flow verification config | declared |

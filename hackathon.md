@@ -30,7 +30,7 @@ statute, and a link to nysenate.gov — no black box.
 | **Photon** | `convex/photon.ts`, `convex/http.ts`, `convex/agent.ts`, `convex/convex.config.ts` | iMessage bot via `@photon-ai/convex` component (webhook + turn handler) |
 | **Supermemory** | `convex/supermemory.ts` → `memories` | tenant profile + **visible “We remember you” card** (prior leases from the same landlord) |
 | **AssemblyAI** | `convex/assemblyai.ts` → `voiceNotes` | **voice-note recorder on the Report** → transcript in the case file |
-| **WorkOS** | `convex/workos.ts` | AuthKit sign-in URL for tenants |
+| **WorkOS** | `convex/workos.ts`, `convex/users.ts` | AuthKit sign-in button in the header → `users` row + leases attached to `userId` |
 | **Treg** | `convex/treg.ts` → `landlordChecks` | landlord footprint over the Treg MCP server → **visible “Landlord check” card** in the Report |
 | **Sentry** | `convex/sentry.ts` | captures pipeline errors with lease context |
 | **Revyl** | `verify.config.ts` | verification config for the flow |
@@ -63,6 +63,10 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
   the demand letter — Mastra adds an LLM explanation on top of the rule engine, $5,415); Firecrawl scrapes the
   5 live nysenate.gov statute pages (`rawMarkdown` + `fetchedAt` stored on every rule); Hedra v3
   accepts the avatar image + narration upload and returns a job id.
+- Dec 23 — WorkOS AuthKit wired end-to-end: `Sign in` button in the header → hosted AuthKit →
+  `workos.completeLogin` exchanges the code, upserts the tenant in `users`, and every new lease
+  (upload or sample) is attached to that `userId`. Redirect URI `https://rentcourt.pages.dev/`
+  registered; `http://localhost:5173/` added for local dev.
 
 ## Honest notes / limitations
 
@@ -75,7 +79,7 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
   Hedra accepts the uploads and job submission but the API wallet balance is $0.00 ? the submit
   returns `402 INSUFFICIENT_BALANCE` (this run costs $0.73 at 540p), so a top-up is needed to render
   the mp4. The video card falls back to the captioned script player until then.
-- WorkOS login UI and the Photon phone number are the last two pieces to wire (keys + webhook are set).
+- WorkOS login UI is wired (Sign in → AuthKit → `users` + `leases.userId`); the Photon phone number is the last piece to verify (keys + webhook are set).
 - The sample lease is a realistic NYC lease written for the demo (Maple Apartments / Sara Doe);
   the same pipeline runs on any uploaded PDF.
 - Photon is wired as the real `@photon-ai/convex` component (config + webhook + turn handler);
