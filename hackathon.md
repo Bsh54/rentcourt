@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** zai/glm-4.7-flash
 - **Started:** 2026-12-22T22:35:39Z
-- **Last updated:** 2026-12-23T06:43:09Z
+- **Last updated:** 2026-12-23T06:43:27Z
 
 ## Partner evidence
 
@@ -59,6 +59,10 @@ UI polish: emoji replaced by an inline SVG icon set, em dashes removed from copy
 ### 2026-12-23 - 4e93254
 
 WorkOS AuthKit wired end-to-end: `Sign in` button in the header, hosted AuthKit, `workos.completeLogin` exchanges the code, upserts the tenant in `users`, and every new lease is attached to that `userId` (`convex/workos.ts`, `convex/users.ts`, `src/App.tsx`, `src/components/Header.tsx`). Redirect URIs registered for the Pages site and localhost.
+
+### 2026-12-23 - 1563e05
+
+Verified the remaining partner paths: added `sentry.testEvent` and received one Sentry event (event id `880de76746b644db9a7563c88b862257`); ran an AssemblyAI voice note end to end (spoken WAV → transcript stored in `voiceNotes`); replaced the hand-written verify config with the official `@revyl/verify` web config and `verify/example.mts` golden-path script.
 
 ## Notes
 
