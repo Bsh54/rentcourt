@@ -339,9 +339,10 @@ export function judgeClauseAll(clause: ClauseDraft, monthlyRentCents: number): F
 
   /* --- NY RPL § 238-a(2): 5-day grace period --- */
   if (/late\s*(charge|fee)/i.test(t)) {
-    const g = low.match(/(?:within|after|by)\s+(?:the\s+)?(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|[a-z]+|\d{1,2})(?:\s*\((\d+)\))?\s*(?:day|days)/i);
+    const g = low.match(/(?:within|after|by)\s+(?:the\s+)?([a-z]+|\d{1,2})\s*(?:\(\s*([0-9a-z]+)\s*\))?\s*(?:day|days)/i);
     if (g) {
-      const n = toNumber(g[2] ?? g[1]);
+      const raw = g[2] ?? g[1];
+      const n = /^\d/.test(raw) ? parseInt(raw, 10) : toNumber(raw);
       if (!Number.isNaN(n) && n < 5) {
         add(
           "ny_late_fee_grace",

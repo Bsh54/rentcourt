@@ -143,16 +143,27 @@ export const analyzeLease = internalAction({
           // supplies the dollar estimate when the model leaves it at 0.
           if (llmFinding && llmFinding.estimatedValueCents === 0) {
             const sameRule = deterministic.find((d) => d.ruleKey === llmFinding!.ruleKey);
-            const fallback = sameRule ?? deterministic[0];
-            if (fallback) llmFinding.estimatedValueCents = fallback.estimatedValueCents;
+            if (sameRule) llmFinding.estimatedValueCents = sameRule.estimatedValueCents;
           }
         }
 
-        const toAdd: FindingDraft[] = [];
-        if (llmFinding) toAdd.push(llmFinding);
-        for (const d of deterministic) {
-          if (llmFinding && d.ruleKey === llmFinding.ruleKey) continue;
-          toAdd.push(d);
+        // Start from the deterministic findings: they are the source of truth
+        // for which rules fire and what they are worth. The LLM only replaces
+        // the wording of a rule it recognises.
+        const toAdd: FindingDraft[] = [...deterministic];
+        if (llmFinding) {
+          const idx = toAdd.findIndex((d) => d.ruleKey === llmFinding!.ruleKey);
+          if (idx >= 0) {
+            toAdd[idx] = {
+              ...llmFinding,
+              // the deterministic engine owns the dollar figure
+              estimatedValueCents: toAdd[idx].estimatedValueCents,
+            };
+          } else if (llmFinding.estimatedValueCents > 0) {
+            // A rule the deterministic engine missed, but only if the model
+            // put a dollar amount on it (keeps zero-value guesses out).
+            toAdd.push(llmFinding);
+          }
         }
 
         for (const finding of toAdd) {
