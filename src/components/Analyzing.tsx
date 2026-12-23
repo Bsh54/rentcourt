@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from './Icon'
 
 export interface PipelineStep {
   label: string
@@ -88,7 +89,10 @@ export default function Analyzing({
     <main className="pixel-grid min-h-[calc(100vh-4rem)] px-4 py-10 md:px-8 md:py-14">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 text-center">
-          <span className="eyebrow">⏳ ANALYZING</span>
+          <span className="eyebrow">
+            <Icon name="clock" className="h-4 w-4" />
+            ANALYZING
+          </span>
           <h1 className="mt-4 font-pixel text-2xl uppercase leading-tight text-retro-black md:text-4xl">
             Reading your lease
           </h1>
@@ -126,8 +130,14 @@ export default function Analyzing({
                         : 'border-retro-black/40 text-retro-black'
                   }`}
                 >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-pixel text-[11px]">
-                    {state === 'done' ? '✓' : state === 'running' ? '▸' : '·'}
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                    {state === 'done' ? (
+                      <Icon name="check" className="h-3.5 w-3.5" />
+                    ) : state === 'running' ? (
+                      <Icon name="play" className="h-3 w-3" />
+                    ) : (
+                      <Icon name="dot" className="h-2.5 w-2.5" />
+                    )}
                   </span>
                   <div className="min-w-0">
                     <div className="font-pixel text-[12px] uppercase leading-snug">

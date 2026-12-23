@@ -31,7 +31,7 @@ export const respond = internalAction({
         const total = Math.round((latest.totalRecoverableCents ?? 0) / 100);
         reply =
           latest.status === "done"
-            ? `RentCourt: ${findings.length} violations in ${latest.filename}, about $${total.toLocaleString("en-US")} recoverable. I have your demand letter ready — reply LETTER to get it.`
+            ? `RentCourt: ${findings.length} violations in ${latest.filename}, about $${total.toLocaleString("en-US")} recoverable. I have your demand letter ready: reply LETTER to get it.`
             : `RentCourt is still reading ${latest.filename} (${latest.statusMessage ?? latest.status}). I will text you when the report is ready.`;
       }
     } catch {

@@ -67,11 +67,13 @@ Categories: deposit, rent, late_fee, fees, repairs, habitability, entry, pets, t
 const JUDGE_INSTRUCTIONS = `You are a New York tenant-rights analyst. You receive one lease clause and the applicable New York rules.
 Answer ONLY with JSON, using exactly this shape:
 {"verdict":"violation"|"unclear","ruleKey":"ny_...","severity":"high"|"medium"|"low","title":"<the violation in 6-9 words, e.g. 'Deposit return takes 60 days, not 14'>","explanation":"<2 sentences>","citation":"...","sourceUrl":"...","estimatedValueCents":0}
-Use ONLY the rules and citations you were given. If no rule applies, verdict = "unclear". Never invent a statute.`;
+Use ONLY the rules and citations you were given. If no rule applies, verdict = "unclear". Never invent a statute.
+Do not use em dashes. Use commas, colons or full stops.`;
 
 const LETTER_INSTRUCTIONS = `You write formal demand letters to New York landlords.
 Cite every clause number and the exact statute for each violation. Be short, firm and precise.
-Answer ONLY with JSON: {"subject":"...","body":"..."}`;
+Answer ONLY with JSON: {"subject":"...","body":"..."}
+Do not use em dashes. Use commas, colons or full stops.`;
 
 export const clauseExtractor = new Agent({
   id: "clause-extractor",

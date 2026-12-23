@@ -141,7 +141,7 @@ export const renderRecap = action({
 
     const apiKey = process.env.HEDRA_API_KEY;
     if (!apiKey) {
-      return { ok: false, reason: "HEDRA_API_KEY not set — script kept for the caption player" };
+      return { ok: false, reason: "HEDRA_API_KEY not set, script kept for the caption player" };
     }
 
     try {

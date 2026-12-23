@@ -26,7 +26,7 @@ export const saveLeaseMemory = action({
     const findings = await ctx.runQuery(api.findings.listByLease, { leaseId });
     const containerTag = lease.userId ?? "demo";
     const content = [
-      `RentCourt lease review — ${lease.buildingName ?? lease.filename}`,
+      `RentCourt lease review: ${lease.buildingName ?? lease.filename}`,
       `Landlord: ${lease.landlordName ?? "unknown"}`,
       `Tenant: ${lease.tenantName ?? "unknown"}`,
       `Monthly rent: $${Math.round((lease.monthlyRentCents ?? 0) / 100)}`,

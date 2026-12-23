@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { FindingView, LandlordCheckView, MemoryView, ReportData } from '../lib/types'
+import { Icon } from './Icon'
 
 interface ReportProps {
   data: ReportData
@@ -19,8 +20,9 @@ function FindingCard({ f, index }: { f: FindingView; index: number }) {
         <span className="font-retro text-[18px] uppercase tracking-wider text-retro-black/60">
           #{index + 1} · Clause {f.clauseNumber} · page {f.page}
         </span>
-        <span className="border-2 border-retro-black bg-retro-red px-2.5 py-0.5 font-pixel text-[10px] uppercase text-retro-white">
-          ❌ Violation
+        <span className="inline-flex items-center gap-1 border-2 border-retro-black bg-retro-red px-2.5 py-0.5 font-pixel text-[10px] uppercase text-retro-white">
+          <Icon name="x" className="h-3 w-3" />
+          Violation
         </span>
       </div>
 
@@ -48,7 +50,8 @@ function FindingCard({ f, index }: { f: FindingView; index: number }) {
           rel="noreferrer"
           className="group inline-flex items-center gap-2 border-2 border-retro-black bg-retro-white px-2.5 py-1 font-retro text-[18px] text-retro-black shadow-pixel-small transition-transform hover:-translate-y-0.5"
         >
-          ⚖ {f.citation}{' '}
+          <Icon name="scale" className="h-4 w-4 shrink-0" />
+          {f.citation}{' '}
           <span className="underline decoration-retro-yellow decoration-2">
             {f.sourceLabel} ↗
           </span>
@@ -64,7 +67,7 @@ function FindingCard({ f, index }: { f: FindingView; index: number }) {
 /* ---------------- video card ---------------- */
 
 const DEFAULT_CAPTIONS = [
-  'Hi Sara — I just read your lease for Maple Apartments.',
+  'Hi Sara. I just read your lease for Maple Apartments.',
   'Clause 4 asks for two months of deposit. New York allows one. That is $2,300.',
   'Clause 15 makes you waive repairs. The warranty of habitability cannot be waived.',
   '4 violations. $4,700 on the table. Your letter is ready to send.',
@@ -109,7 +112,10 @@ function VideoCard({ data }: { data: ReportData }) {
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
-        <span className="font-pixel text-[12px] uppercase">🎬 Your 30-second summary</span>
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
+          <Icon name="film" className="h-4 w-4" />
+          Your 30-second summary
+        </span>
         <span className="font-retro text-[17px] uppercase tracking-wide">Hedra · avatar video</span>
       </div>
 
@@ -128,9 +134,10 @@ function VideoCard({ data }: { data: ReportData }) {
         ) : (
           <button
             onClick={play}
-            className="mt-4 border-2 border-retro-yellow px-4 py-1.5 font-pixel text-[12px] uppercase text-retro-yellow transition-transform hover:-translate-y-0.5"
+            className="mt-4 inline-flex items-center gap-2 border-2 border-retro-yellow px-4 py-1.5 font-pixel text-[12px] uppercase text-retro-yellow transition-transform hover:-translate-y-0.5"
           >
-            ▶ Play video
+            <Icon name="play" className="h-3.5 w-3.5" />
+            Play video
           </button>
         )}
 
@@ -180,7 +187,10 @@ function LetterCard({ data }: { data: ReportData }) {
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
-        <span className="font-pixel text-[12px] uppercase">✉️ Letter to your landlord</span>
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
+          <Icon name="mail" className="h-4 w-4" />
+          Letter to your landlord
+        </span>
         <span className="font-retro text-[17px] uppercase tracking-wide">
           Mastra letterWriter · ready to send
         </span>
@@ -192,7 +202,8 @@ function LetterCard({ data }: { data: ReportData }) {
 
       <div className="flex flex-wrap gap-3 border-t-[3px] border-retro-black px-4 py-3">
         <button onClick={copy} className="btn-pixel !px-3.5 !py-2 !text-[11px]">
-          {copied ? '✓ Copied' : 'Copy letter'}
+          <Icon name={copied ? 'check' : 'copy'} className="h-3.5 w-3.5" />
+          {copied ? 'Copied' : 'Copy letter'}
         </button>
         <button onClick={download} className="btn-pixel-ghost !px-3.5 !py-2 !text-[11px]">
           Download .txt
@@ -214,25 +225,29 @@ function LandlordCheckCard({
   const status = check?.status ?? 'pending'
   const badge =
     status === 'ok'
-      ? { label: '✓ Treg checked', cls: 'bg-retro-green text-retro-white' }
+      ? { icon: 'check' as const, label: 'Treg checked', cls: 'bg-retro-green text-retro-white' }
       : status === 'error'
-        ? { label: '✕ lookup error', cls: 'bg-retro-red text-retro-white' }
+        ? { icon: 'x-plain' as const, label: 'lookup error', cls: 'bg-retro-red text-retro-white' }
         : status === 'not_configured'
-          ? { label: '○ key pending', cls: 'bg-retro-white text-retro-black' }
-          : { label: '… pending', cls: 'bg-retro-white text-retro-black' }
+          ? { icon: 'key' as const, label: 'key pending', cls: 'bg-retro-white text-retro-black' }
+          : { icon: 'clock' as const, label: 'pending', cls: 'bg-retro-white text-retro-black' }
 
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
-        <span className="font-pixel text-[12px] uppercase">🏢 Landlord check</span>
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
+          <Icon name="building" className="h-4 w-4" />
+          Landlord check
+        </span>
         <span className="font-retro text-[17px] uppercase tracking-wide">Treg · MCP</span>
       </div>
 
       <div className="bg-retro-white px-4 py-3">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span
-            className={`border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${badge.cls}`}
+            className={`inline-flex items-center gap-1 border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${badge.cls}`}
           >
+            <Icon name={badge.icon} className="h-3 w-3" />
             {badge.label}
           </span>
           <span className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
@@ -275,18 +290,22 @@ function MemoryCard({
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
-        <span className="font-pixel text-[12px] uppercase">🧠 We remember you</span>
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
+          <Icon name="brain" className="h-4 w-4" />
+          We remember you
+        </span>
         <span className="font-retro text-[17px] uppercase tracking-wide">Supermemory · tenant memory</span>
       </div>
 
       <div className="bg-retro-white px-4 py-3">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <span
-            className={`border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${
+            className={`inline-flex items-center gap-1 border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${
               saved ? 'bg-retro-green text-retro-white' : 'bg-retro-white text-retro-black'
             }`}
           >
-            {saved ? '✓ saved to memory' : '○ local only'}
+            <Icon name={saved ? 'check' : 'clock'} className="h-3 w-3" />
+            {saved ? 'saved to memory' : 'local only'}
           </span>
           <span className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
             {buildingName}
@@ -299,9 +318,13 @@ function MemoryCard({
               {memory.summary}
             </p>
             {Boolean(memory.priorCount) && (
-              <p className="mt-2 font-retro text-[17px] uppercase tracking-wide text-retro-black/70">
-                ⏪ You have reviewed {memory.priorCount} earlier lease
-                {memory.priorCount === 1 ? '' : 's'} from {memory.landlord ?? 'this landlord'} — we remember you.
+              <p className="mt-2 inline-flex items-start gap-1.5 font-retro text-[17px] uppercase tracking-wide text-retro-black/70">
+                <Icon name="history" className="mt-1 h-4 w-4 shrink-0" />
+                <span>
+                  You have reviewed {memory.priorCount} earlier lease
+                  {memory.priorCount === 1 ? '' : 's'} from {memory.landlord ?? 'this landlord'}.
+                  We remember you.
+                </span>
               </p>
             )}
             {memory.supermemoryId && (
@@ -331,8 +354,9 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
           <p className="flex flex-wrap items-center gap-2 font-retro text-[18px] uppercase tracking-wider text-retro-black/55">
             Report · {data.buildingName} · {data.filename}
             {data.live && (
-              <span className="border-2 border-retro-black bg-retro-green px-1.5 font-pixel text-[9px] uppercase text-retro-white">
-                ● live · convex
+              <span className="inline-flex items-center gap-1 border-2 border-retro-black bg-retro-green px-1.5 font-pixel text-[9px] uppercase text-retro-white">
+                <Icon name="dot" className="h-2.5 w-2.5" />
+                live · convex
               </span>
             )}
           </p>
@@ -424,7 +448,7 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
                   key={c.clauseNumber}
                   className="flex items-start gap-3 border-[3px] border-retro-black bg-retro-white px-4 py-3"
                 >
-                  <span className="mt-0.5 font-pixel text-[11px] text-retro-green">✓</span>
+                  <Icon name="check" className="mt-1 h-3.5 w-3.5 shrink-0 text-retro-green" />
                   <div>
                     <div className="font-retro text-[16px] uppercase tracking-wider text-retro-black/55">
                       Clause {c.clauseNumber} · page {c.page}
@@ -450,7 +474,8 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <button onClick={onRestart} className="btn-pixel-ghost">
-            ⬆ Check another lease
+            <Icon name="repeat" className="h-4 w-4" />
+            Check another lease
           </button>
           <button onClick={onRestart} className="btn-pixel">
             Start over

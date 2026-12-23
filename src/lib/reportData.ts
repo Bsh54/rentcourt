@@ -7,7 +7,7 @@ import {
 } from "../data/sample";
 import type { ReportData } from "./types";
 
-/** The static (no-Convex) demo payload — what the prototype showed. */
+/** The static (no-Convex) demo payload: what the prototype showed. */
 export function staticReportData(): ReportData {
   return {
     filename: SAMPLE_LEASE.filename,
@@ -35,7 +35,7 @@ export function staticReportData(): ReportData {
       text: c.text,
     })),
     letter: {
-      subject: "Lease at Maple Apartments — 4 clauses that violate New York law",
+      subject: "Lease at Maple Apartments: 4 clauses that violate New York law",
       body: LETTER_BODY,
     },
     video: { status: "pending" },
@@ -46,7 +46,7 @@ export function staticReportData(): ReportData {
   };
 }
 
-/** Live payload: Convex documents → ReportData. */
+/** Live payload: Convex documents to ReportData. */
 export function buildReportData(
   lease: any,
   findings: any[],

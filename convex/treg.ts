@@ -107,7 +107,7 @@ function digest(raw: string): string {
         const title = String(r?.title ?? r?.name ?? "").trim();
         const snippet = String(r?.snippet ?? r?.description ?? "").trim();
         const url = String(r?.url ?? r?.link ?? "").trim();
-        return [title, snippet].filter(Boolean).join(" — ") + (url ? ` (${url})` : "");
+        return [title, snippet].filter(Boolean).join(": ") + (url ? ` (${url})` : "");
       })
       .filter(Boolean);
     if (rows.length) {
@@ -133,7 +133,7 @@ export const lookupLandlord = action({
       await ctx.runMutation(api.landlordChecks.save, {
         leaseId,
         status: "not_configured",
-        summary: `Treg not connected yet — add TREG_TOKEN to look up ${name}.`,
+        summary: `Treg not connected yet. Add TREG_TOKEN to look up ${name}.`,
       });
       return { ok: false, reason: "TREG_TOKEN not set" };
     }

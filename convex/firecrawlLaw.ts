@@ -20,7 +20,7 @@ export const refreshRules = action({
   handler: async (ctx) => {
     const apiKey = process.env.FIRECRAWL_API_KEY;
     if (!apiKey) {
-      return { ok: false, fetched: 0, reason: "FIRECRAWL_API_KEY not set — seed rules used" };
+      return { ok: false, fetched: 0, reason: "FIRECRAWL_API_KEY not set, seed rules used" };
     }
 
     let fetched = 0;

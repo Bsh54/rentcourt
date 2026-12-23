@@ -64,7 +64,7 @@ export const NY_RULES: RuleSeed[] = [
     category: "repairs",
     title: "Warranty of habitability cannot be waived",
     requirement:
-      "The landlord's warranty of habitability cannot be waived by the tenant — a clause waiving the right to repairs is void.",
+      "The landlord's warranty of habitability cannot be waived by the tenant: a clause waiving the right to repairs is void.",
     citation: "NY RPL § 235-b",
     sourceUrl: "https://www.nysenate.gov/legislation/laws/RPP/235-B",
     limitText: "non-waivable",

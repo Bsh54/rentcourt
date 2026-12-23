@@ -37,7 +37,7 @@ export const transcribeVoiceNote = action({
 
     const apiKey = process.env.ASSEMBLYAI_API_KEY;
     if (!apiKey) {
-      const reason = "ASSEMBLYAI_API_KEY not set — audio saved, transcript pending";
+      const reason = "ASSEMBLYAI_API_KEY not set, audio saved and transcript pending";
       await ctx.runMutation(api.voiceNotes.patch, {
         noteId,
         status: "error",

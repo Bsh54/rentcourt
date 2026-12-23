@@ -35,9 +35,9 @@ export const FINDINGS: Finding[] = [
       "Tenant shall pay a security deposit equal to two (2) months' rent, the sum of $4,600, upon execution of this Lease.",
     verdict: 'violation',
     severity: 'high',
-    title: 'Security deposit is 2 months — NY allows 1',
+    title: 'Security deposit is 2 months, NY allows 1',
     explanation:
-      "New York caps the security deposit at one month's rent. You are being asked for two — that's $2,300 you should not have to hand over.",
+      "New York caps the security deposit at one month's rent. You are being asked for two, that's $2,300 you should not have to hand over.",
     citation: 'NY GOL § 7-108(1-a) (HSTPA 2019)',
     sourceUrl: 'https://www.nysenate.gov/legislation/laws/GOB/7-108',
     sourceLabel: 'nysenate.gov',
@@ -67,7 +67,7 @@ export const FINDINGS: Finding[] = [
       'Landlord shall return the security deposit within sixty (60) days after Tenant vacates the Premises.',
     verdict: 'violation',
     severity: 'medium',
-    title: 'Deposit returned 60 days after move-out — NY says 14',
+    title: 'Deposit returned 60 days after move-out, NY says 14',
     explanation:
       "New York requires the deposit back within 14 days after you move out, with an itemized statement. 60 days is 46 days late.",
     citation: 'NY GOL § 7-108(1-a)',
@@ -83,9 +83,9 @@ export const FINDINGS: Finding[] = [
       'If rent is not received by the first (1st) day of the month, Tenant shall pay a late charge of ten percent (10%) of the monthly rent for each day it remains unpaid.',
     verdict: 'violation',
     severity: 'medium',
-    title: 'Late fee is 10% per day — NY caps it at $50 or 5%',
+    title: 'Late fee is 10% per day, NY caps it at $50 or 5%',
     explanation:
-      'New York caps late fees at the lesser of $50 or 5% of the monthly rent. Here it is 10% per day — $230 a day on this lease.',
+      'New York caps late fees at the lesser of $50 or 5% of the monthly rent. Here it is 10% per day, $230 a day on this lease.',
     citation: 'NY RPL § 238-a(2)',
     sourceUrl: 'https://www.nysenate.gov/legislation/laws/RPP/238-A',
     sourceLabel: 'nysenate.gov',
@@ -113,13 +113,13 @@ I am writing regarding the residential lease for Apartment 4B at Maple Apartment
 
 After reviewing the lease against New York State law, I have identified the following clauses that violate tenant protections:
 
-1. Clause 4 — Security deposit. The lease requires a security deposit of two (2) months' rent ($4,600). New York law caps the security deposit at one month's rent (NY GOL § 7-108(1-a)). Please reduce the deposit to $2,300.
+1. Clause 4: Security deposit. The lease requires a security deposit of two (2) months' rent ($4,600). New York law caps the security deposit at one month's rent (NY GOL § 7-108(1-a)). Please reduce the deposit to $2,300.
 
-2. Clause 9 — Late charge. The lease imposes a late charge of 10% of the monthly rent for each day rent remains unpaid. New York law caps late fees at the lesser of $50 or 5% of the monthly rent (NY RPL § 238-a(2)).
+2. Clause 9: Late charge. The lease imposes a late charge of 10% of the monthly rent for each day rent remains unpaid. New York law caps late fees at the lesser of $50 or 5% of the monthly rent (NY RPL § 238-a(2)).
 
-3. Clause 12 — Return of deposit. The lease provides for return of the security deposit within 60 days after move-out. New York law requires return within 14 days (NY GOL § 7-108(1-a)).
+3. Clause 12: Return of deposit. The lease provides for return of the security deposit within 60 days after move-out. New York law requires return within 14 days (NY GOL § 7-108(1-a)).
 
-4. Clause 15 — Repairs. The lease waives the tenant's right to demand repairs. The warranty of habitability cannot be waived (NY RPL § 235-b).
+4. Clause 15: Repairs. The lease waives the tenant's right to demand repairs. The warranty of habitability cannot be waived (NY RPL § 235-b).
 
 Please confirm in writing that these clauses will be amended.
 
@@ -130,7 +130,7 @@ export const STEPS = [
   {
     n: '01',
     title: 'Upload your lease',
-    text: 'Drop your NYC lease PDF — or use our sample lease to see it work right now.',
+    text: 'Drop your NYC lease PDF, or use our sample lease to see it work right now.',
   },
   {
     n: '02',

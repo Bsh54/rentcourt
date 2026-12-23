@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { useAction, useMutation, useQuery } from 'convex/react'
 import { api } from '../../convex/_generated/api'
+import { Icon } from './Icon'
 
 /**
- * AssemblyAI voice note — the tenant records their side of the story; the
+ * AssemblyAI voice note. The tenant records their side of the story; the
  * audio goes to Convex storage, gets transcribed by AssemblyAI, and the
  * transcript shows up right here (and in the case file).
  */
@@ -76,7 +77,10 @@ export default function VoiceNoteCard({ leaseId }: { leaseId: string }) {
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
-        <span className="font-pixel text-[12px] uppercase">🎙 Your voice note</span>
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
+          <Icon name="mic" className="h-4 w-4" />
+          Your voice note
+        </span>
         <span className="font-retro text-[17px] uppercase tracking-wide">
           AssemblyAI · talk to your case file
         </span>
@@ -84,26 +88,28 @@ export default function VoiceNoteCard({ leaseId }: { leaseId: string }) {
 
       <div className="bg-retro-white px-4 py-4">
         <p className="mb-3 font-retro text-[19px] leading-snug text-retro-black/80">
-          Tell us what happened in 20 seconds — “my landlord kept my deposit…” — we
+          Tell us what happened in 20 seconds. “My landlord kept my deposit…” We
           transcribe it and add it to the case file.
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
           {!recording ? (
-            <button
-              onClick={start}
-              disabled={busy || !notes}
-              className="btn-pixel !px-3.5 !py-2 !text-[11px]"
-            >
-              {busy ? '⏳ Transcribing…' : '● Record voice note'}
-            </button>
+              <button
+                onClick={start}
+                disabled={busy || !notes}
+                className="btn-pixel !px-3.5 !py-2 !text-[11px]"
+              >
+                <Icon name={busy ? 'clock' : 'record'} className="h-3.5 w-3.5" />
+                {busy ? 'Transcribing…' : 'Record voice note'}
+              </button>
           ) : (
-            <button
-              onClick={stop}
-              className="btn-pixel !px-3.5 !py-2 !text-[11px] !bg-retro-red !text-retro-white"
-            >
-              ■ Stop · {seconds}s
-            </button>
+              <button
+                onClick={stop}
+                className="btn-pixel !px-3.5 !py-2 !text-[11px] !bg-retro-red !text-retro-white"
+              >
+                <Icon name="stop" className="h-3.5 w-3.5" />
+                Stop · {seconds}s
+              </button>
           )}
           {err && (
             <span className="font-retro text-[17px] uppercase tracking-wide text-retro-red">

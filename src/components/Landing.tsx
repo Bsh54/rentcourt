@@ -5,58 +5,59 @@ import {
   TOTAL_RECOVERABLE_CENTS,
   formatMoney,
 } from '../data/sample'
+import { Icon, type IconName } from './Icon'
 
 interface LandingProps {
   onStart: () => void
   onSample: () => void
 }
 
-const FEATURES = [
+const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
-    icon: '⚖️',
+    icon: 'scale',
     title: 'Every rule is cited',
-    text: 'Each finding links to the exact New York statute it breaks — NY GOL § 7-108, NY RPL § 238-a, RPL § 235-b. No black box, no "AI says so".',
+    text: 'Each finding links to the exact New York statute it breaks: NY GOL § 7-108, NY RPL § 238-a, RPL § 235-b. No black box, no "AI says so".',
   },
   {
-    icon: '🔎',
+    icon: 'search',
     title: 'Quotes, not guesses',
-    text: 'We show you the clause verbatim, with its number and page — so you can check it yourself in ten seconds.',
+    text: 'We show you the clause verbatim, with its number and page, so you can check it yourself in ten seconds.',
   },
   {
-    icon: '✉️',
+    icon: 'mail',
     title: 'A letter you can send',
     text: 'Every report comes with a ready-to-send demand letter to your landlord, listing each illegal clause and the law behind it.',
   },
   {
-    icon: '🎬',
+    icon: 'film',
     title: 'Say it in 30 seconds',
-    text: 'A short avatar video walks you through what we found — perfect to forward to a roommate or a friend who is about to sign.',
+    text: 'A short avatar video walks you through what we found. Perfect to forward to a roommate or a friend who is about to sign.',
   },
   {
-    icon: '💬',
+    icon: 'chat',
     title: 'Report on iMessage',
     text: 'Your results land in your messages, and we nudge you before your lease renewal date so nothing slips through.',
   },
   {
-    icon: '🧠',
+    icon: 'brain',
     title: 'Remembers your case',
-    text: 'Your lease, your findings and your landlord are saved to your profile — next time a new lease shows up, RentCourt already knows your history.',
+    text: 'Your lease, your findings and your landlord are saved to your profile. Next time a new lease shows up, RentCourt already knows your history.',
   },
 ]
 
-const AUDIENCE = [
+const AUDIENCE: { icon: IconName; title: string; text: string }[] = [
   {
-    icon: '🗝️',
+    icon: 'key',
     title: 'First-time renters',
     text: 'Signing your first NYC lease and not sure what is normal? We point at the parts that are not.',
   },
   {
-    icon: '🎓',
+    icon: 'cap',
     title: 'Students & newcomers',
     text: 'Just landed in New York and got a lease dropped on you? Drop it here before you sign anything.',
   },
   {
-    icon: '🔁',
+    icon: 'repeat',
     title: 'Anyone renewing',
     text: 'Your landlord handed you a renewal with a few new clauses? Compare it against the law before you sign.',
   },
@@ -65,7 +66,7 @@ const AUDIENCE = [
 const FAQ = [
   {
     q: 'Is this legal advice?',
-    a: 'It is plain-language analysis of your lease against public New York State statutes, with a citation for every finding. It is not a law firm and it does not replace a lawyer — but it tells you exactly which clauses to ask about.',
+    a: 'It is plain-language analysis of your lease against public New York State statutes, with a citation for every finding. It is not a law firm and it does not replace a lawyer, but it tells you exactly which clauses to ask about.',
   },
   {
     q: 'Which leases work?',
@@ -73,7 +74,7 @@ const FAQ = [
   },
   {
     q: 'Where does the law come from?',
-    a: 'Straight from nysenate.gov and nyc.gov — the pages for GOL § 7-108, RPL § 238-a and RPL § 235-b are fetched live and cited every time. When the legislature changes something, RentCourt reads the new page.',
+    a: 'Straight from nysenate.gov and nyc.gov: the pages for GOL § 7-108, RPL § 238-a and RPL § 235-b are fetched live and cited every time. When the legislature changes something, RentCourt reads the new page.',
   },
   {
     q: 'Do you store my lease?',
@@ -81,7 +82,7 @@ const FAQ = [
   },
   {
     q: 'What does it cost?',
-    a: 'Free during Build Break. Upload a lease or try the sample — no signup needed to look around.',
+    a: 'Free during Build Break. Upload a lease or try the sample; no signup needed to look around.',
   },
 ]
 
@@ -100,7 +101,10 @@ export default function Landing({ onStart, onSample }: LandingProps) {
           </p>
 
           <div className="mx-auto max-w-3xl text-center">
-            <span className="eyebrow mb-6">⚖️ LEASE CHECKER · NEW YORK</span>
+            <span className="eyebrow mb-6">
+              <Icon name="scale" className="h-4 w-4" />
+              LEASE CHECKER · NEW YORK
+            </span>
 
             <h1 className="font-pixel text-4xl uppercase leading-[1.08] tracking-tight text-retro-white text-pixel-shadow [-webkit-text-stroke:2px_black] md:text-[64px] md:leading-[1.05]">
               Know what
@@ -110,16 +114,18 @@ export default function Landing({ onStart, onSample }: LandingProps) {
 
             <p className="mx-auto mt-7 max-w-xl text-base font-bold leading-relaxed text-retro-black/80 md:text-lg">
               Drop in your NYC lease. RentCourt reads every clause, checks it against New York
-              tenant law, and shows you — with the statute cited — what&rsquo;s illegal and how
+              tenant law, and shows you, with the statute cited, what&rsquo;s illegal and how
               much it&rsquo;s costing you.
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <button onClick={onStart} className="btn-pixel text-sm md:text-base">
-                ⬆ Upload your lease
+                <Icon name="upload" className="h-4 w-4" />
+                Upload your lease
               </button>
               <button onClick={onSample} className="btn-pixel-ghost text-sm md:text-base">
-                👀 See a sample report
+                <Icon name="eye" className="h-4 w-4" />
+                See a sample report
               </button>
             </div>
 
@@ -197,8 +203,9 @@ export default function Landing({ onStart, onSample }: LandingProps) {
                   “{f.quote}”
                 </p>
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="font-retro text-[17px] text-retro-black/70">
-                    ⚖ {f.citation}
+                  <span className="inline-flex items-center gap-1.5 font-retro text-[17px] text-retro-black/70">
+                    <Icon name="scale" className="h-4 w-4" />
+                    {f.citation}
                   </span>
                   <span className="font-pixel text-sm text-retro-black">
                     {formatMoney(f.estimatedValueCents)}
@@ -229,8 +236,8 @@ export default function Landing({ onStart, onSample }: LandingProps) {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <div key={f.title} className="comic-panel p-5">
-                <div className="flex h-10 w-10 items-center justify-center border-[3px] border-retro-black bg-retro-yellow text-lg shadow-pixel-small">
-                  {f.icon}
+                <div className="flex h-10 w-10 items-center justify-center border-[3px] border-retro-black bg-retro-yellow shadow-pixel-small">
+                  <Icon name={f.icon} className="h-5 w-5" />
                 </div>
                 <h3 className="mt-3 font-pixel text-[14px] uppercase leading-snug text-retro-black">
                   {f.title}
@@ -255,7 +262,9 @@ export default function Landing({ onStart, onSample }: LandingProps) {
           <div className="grid gap-5 md:grid-cols-3">
             {AUDIENCE.map((a) => (
               <div key={a.title} className="comic-panel p-6">
-                <div className="text-3xl">{a.icon}</div>
+                <div className="flex h-10 w-10 items-center justify-center border-[3px] border-retro-black bg-retro-yellow shadow-pixel-small">
+                  <Icon name={a.icon} className="h-5 w-5" />
+                </div>
                 <h3 className="mt-2 font-pixel text-[14px] uppercase leading-snug text-retro-black">
                   {a.title}
                 </h3>
@@ -309,7 +318,8 @@ export default function Landing({ onStart, onSample }: LandingProps) {
               onClick={onStart}
               className="btn-pixel-ghost !bg-retro-black !text-retro-white"
             >
-              ⬆ Upload your lease
+              <Icon name="upload" className="h-4 w-4" />
+              Upload your lease
             </button>
             <button onClick={onSample} className="btn-pixel-ghost">
               See the sample report

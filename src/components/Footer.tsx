@@ -1,3 +1,5 @@
+import { Icon } from './Icon'
+
 const STACK = [
   'Convex',
   'Firecrawl',
@@ -30,7 +32,7 @@ export default function Footer() {
             <span className="font-pixel text-lg uppercase leading-none">RentCourt</span>
           </div>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-retro-black/70">
-            Know what you&rsquo;re signing. Lease review against New York tenant law — cited,
+            Know what you&rsquo;re signing. Lease review against New York tenant law: cited,
             quoted, and explained in plain English.
           </p>
         </div>
@@ -83,8 +85,9 @@ export default function Footer() {
         <p className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
           © {new Date().getFullYear()} RentCourt · Built for Build Break · Not a law firm
         </p>
-        <p className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
-          Made in New York 🗽
+        <p className="inline-flex items-center gap-1.5 font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
+          Made in New York
+          <Icon name="pin" className="h-4 w-4" />
         </p>
       </div>
     </footer>

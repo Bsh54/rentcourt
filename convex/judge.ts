@@ -165,8 +165,8 @@ export function judgeClause(clause: ClauseDraft, monthlyRentCents: number): Find
         ruleKey: "ny_deposit_max",
         verdict: "violation",
         severity: "high",
-        title: `Security deposit is ${months} months — NY allows 1`,
-        explanation: `New York caps the security deposit at one month's rent. You are being asked for ${months} months — that's $${Math.round(excess / 100).toLocaleString("en-US")} you should not have to hand over.`,
+        title: `Security deposit is ${months} months, NY allows 1`,
+        explanation: `New York caps the security deposit at one month's rent. You are being asked for ${months} months, that's $${Math.round(excess / 100).toLocaleString("en-US")} you should not have to hand over.`,
         evidenceQuote: t,
         citation: LAW.deposit.citation,
         sourceUrl: LAW.deposit.sourceUrl,
@@ -188,7 +188,7 @@ export function judgeClause(clause: ClauseDraft, monthlyRentCents: number): Find
         ruleKey: "ny_deposit_return",
         verdict: "violation",
         severity: "medium",
-        title: `Deposit returned ${days} days after move-out — NY says 14`,
+        title: `Deposit returned ${days} days after move-out, NY says 14`,
         explanation: `New York requires the deposit back within 14 days after you move out, with an itemized statement. ${days} days is ${days - 14} days late.`,
         evidenceQuote: t,
         citation: LAW.depositReturn.citation,
@@ -212,8 +212,8 @@ export function judgeClause(clause: ClauseDraft, monthlyRentCents: number): Find
         ruleKey: "ny_late_fee_max",
         verdict: "violation",
         severity: "medium",
-        title: `Late fee is ${pct}% — NY caps it at $50 or 5%`,
-        explanation: `New York caps late fees at the lesser of $50 or 5% of the monthly rent. Here it is ${pct}% — $${perDay.toLocaleString("en-US")} on this lease.`,
+        title: `Late fee is ${pct}%, NY caps it at $50 or 5%`,
+        explanation: `New York caps late fees at the lesser of $50 or 5% of the monthly rent. Here it is ${pct}%, $${perDay.toLocaleString("en-US")} on this lease.`,
         evidenceQuote: t,
         citation: LAW.lateFee.citation,
         sourceUrl: LAW.lateFee.sourceUrl,
@@ -288,9 +288,9 @@ export function buildLetter(args: {
   }>;
 }): { subject: string; body: string } {
   const lines = args.findings.map((f, i) => {
-    return `${i + 1}. Clause ${f.clauseNumber} — ${f.title}. ${f.explanation} (${f.citation})`;
+    return `${i + 1}. Clause ${f.clauseNumber}: ${f.title}. ${f.explanation} (${f.citation})`;
   });
-  const subject = `Lease at ${args.buildingName} — ${args.findings.length} clauses that violate New York law`;
+  const subject = `Lease at ${args.buildingName}: ${args.findings.length} clauses that violate New York law`;
   const body = [
     `Dear ${args.landlordName},`,
     "",
