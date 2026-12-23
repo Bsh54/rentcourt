@@ -78,7 +78,8 @@ is written by Sonnet 4.6, and Firecrawl refreshes the 5 nysenate.gov statute pag
 - [x] Add partner API keys (`npx convex env set ...`): RODIUM_API_KEY (+ AI_MODEL), FIRECRAWL_API_KEY, HEDRA_API_KEY
 - [x] Deploy front-end → https://rentcourt.pages.dev
 - [x] Public GitHub repo + `hackathon.md` (`### Before Build Break`) + `verify.config.ts` (Revyl) + `.entire/settings.json`
-- [ ] Add remaining keys: SUPERMEMORY, ASSEMBLYAI, WORKOS, TREG, SENTRY, PHOTON
+- [x] Add remaining keys: SUPERMEMORY, ASSEMBLYAI, WORKOS, TREG, SENTRY, PHOTON
+- [ ] WorkOS login UI + Photon phone number (keys/webhook set)
 - [ ] Top up Hedra API wallet ($0.73 / video) → avatar mp4 renders
 - [ ] 30 s demo video, submit before Sun Dec 27 23:59 PT
 

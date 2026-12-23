@@ -67,13 +67,15 @@ No prior commits — the repository was created on Dec 22, 2026 for Week 2. The 
 ## Honest notes / limitations
 
 - Partner keys live on the deployment: **RodiumAI** (LLM + TTS), **Firecrawl** (live statutes),
-  **Hedra** (avatar video). Firecrawl and RodiumAI are fully working end-to-end; Hedra accepts the
-  uploads and job submission but the API wallet balance is $0.00 — the submit returns
-  `402 INSUFFICIENT_BALANCE` (this run costs $0.73 at 540p), so a top-up is needed to render the
-  mp4. The video card falls back to the captioned script player until then.
-- Still waiting on keys for Supermemory, AssemblyAI, WorkOS, Treg, Sentry, Photon — the Report
-  already renders the Landlord check card (Treg), the We-remember-you card (Supermemory) and the
-  voice-note recorder (AssemblyAI); they show “key pending” until those tokens are set.
+  **Hedra** (avatar video), **Supermemory** (tenant memory ? document saved, id returned),
+  **AssemblyAI** (voice notes ? transcription completes), **Treg** (landlord check via
+  `treg.web.search:free`, real NYC owner/violation results), **Sentry** (error monitoring),
+  **WorkOS** (AuthKit keys), **Photon** (project + API key + webhook destination).
+  Firecrawl, RodiumAI, Supermemory, AssemblyAI and Treg are verified live end-to-end.
+  Hedra accepts the uploads and job submission but the API wallet balance is $0.00 ? the submit
+  returns `402 INSUFFICIENT_BALANCE` (this run costs $0.73 at 540p), so a top-up is needed to render
+  the mp4. The video card falls back to the captioned script player until then.
+- WorkOS login UI and the Photon phone number are the last two pieces to wire (keys + webhook are set).
 - The sample lease is a realistic NYC lease written for the demo (Maple Apartments / Sara Doe);
   the same pipeline runs on any uploaded PDF.
 - Photon is wired as the real `@photon-ai/convex` component (config + webhook + turn handler);

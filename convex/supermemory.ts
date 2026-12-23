@@ -12,8 +12,9 @@
 import { v } from "convex/values";
 import { action } from "./_generated/server";
 import { api } from "./_generated/api";
-import { Supermemory } from "supermemory";
 
+// Supermemory API v5 — a document lives in exactly one namespace:
+// POST /ns/{namespace}/document  { content }  → { id, status }
 const SUPERMEMORY_HOST = "https://api.supermemory.ai";
 
 export const saveLeaseMemory = action({
@@ -56,23 +57,19 @@ export const saveLeaseMemory = action({
 
     if (apiKey) {
       try {
-        // Supermemory SDK first (it handles retries/signing), HTTP fallback below.
-        const client: any = new (Supermemory as any)({ apiKey });
-        if (typeof client?.add === "function") {
-          const res: any = await client.add({ content, containerTags: [containerTag] });
-          memoryId = res?.id ?? res?.documentId;
-        } else {
-          const res = await fetch(`${SUPERMEMORY_HOST}/v3/documents`, {
+        const res = await fetch(
+          `${SUPERMEMORY_HOST}/ns/${encodeURIComponent(containerTag)}/document`,
+          {
             method: "POST",
             headers: {
               Authorization: `Bearer ${apiKey}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ content, containerTags: [containerTag] }),
-          });
-          const json: any = await res.json().catch(() => ({}));
-          memoryId = json?.id;
-        }
+            body: JSON.stringify({ content }),
+          },
+        );
+        const json: any = await res.json().catch(() => ({}));
+        memoryId = json?.id;
       } catch {
         /* memory row still saved in Convex */
       }
