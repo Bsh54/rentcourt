@@ -116,7 +116,7 @@ Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`,
 | WorkOS | `workos.ts`, `users.ts` | AuthKit sign-in, leases linked to `userId` | live |
 | Photon | `photon.ts`, `http.ts`, `agent.ts` | iMessage channel | webhook set, phone verification pending |
 | Sentry | `sentry.ts` | pipeline error reporting | DSN set |
-| Revyl | `verify.config.ts` | flow verification config | declared |
+| Revyl | `verify.config.ts`, `verify/example.mts` | golden-path web check (landing → sample report → $5,415 → letter) | configured, run needs Revyl login / `REVYL_API_KEY` |
 | Entire | `.entire/settings.json` | session logging | declared |
 | Git Cafe | `hackathon.md` | structured build log | declared |
 

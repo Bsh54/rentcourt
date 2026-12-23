@@ -1,25 +1,15 @@
-// Revyl — verification config for the RentCourt demo flow.
-// `npx revyl verify` replays the golden path against the running app.
-export default {
-  appName: "RentCourt",
-  baseUrl: process.env.VERIFY_BASE_URL || "http://localhost:5173",
-  flows: [
-    {
-      name: "sample lease → live report",
-      steps: [
-        { action: "open", url: "/" },
-        { action: "click", text: "See a sample report" },
-        { action: "waitFor", text: "Reading your lease" },
-        { action: "waitFor", text: "$5,415", timeoutMs: 30000 },
-        { action: "assertVisible", text: "Letter to your landlord" },
-      ],
+import { defineConfig } from '@revyl/verify';
+
+export default defineConfig({
+  targets: {
+    web: {
+      platform: 'web',
+      app: {
+        // A public HTTPS URL, such as a preview deployment. Verify finds or creates one Revyl web app for its origin
+        // and prints the app's id the first time; to pin that app, add appId: '<the id Verify printed>'.
+        url: 'https://rentcourt.pages.dev',
+      },
+      viewport: { width: 1280, height: 800 },
     },
-    {
-      name: "upload → analyzing",
-      steps: [
-        { action: "open", url: "/" },
-        { action: "click", text: "Check my lease" },
-      ],
-    },
-  ],
-};
+  },
+});

@@ -8,6 +8,8 @@
  */
 
 import * as Sentry from "@sentry/node";
+import { v } from "convex/values";
+import { action } from "./_generated/server";
 
 let initialised = false;
 
@@ -42,3 +44,18 @@ export function addBreadcrumb(message: string, data?: Record<string, unknown>) {
     /* never throw from telemetry */
   }
 }
+
+/** Connectivity check: sends one test event and waits for the transport to flush. */
+export const testEvent = action({
+  args: { leaseId: v.optional(v.string()) },
+  handler: async (_ctx, { leaseId }) => {
+    if (!process.env.SENTRY_DSN) return { ok: false, reason: "SENTRY_DSN not set" };
+    ensureInit();
+    const eventId = Sentry.captureException(new Error("RentCourt Sentry connectivity test"), {
+      extra: { leaseId: leaseId ?? "test", source: "sentry.testEvent" },
+      tags: { source: "sentry.testEvent" },
+    });
+    const flushed = await Sentry.flush(3000);
+    return { ok: true, eventId, flushed };
+  },
+});

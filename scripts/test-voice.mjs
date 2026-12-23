@@ -1,18 +1,44 @@
-﻿import { ConvexHttpClient } from "convex/browser";
+import { readFileSync } from "node:fs";
+import { ConvexHttpClient } from "convex/browser";
 import { api } from "../convex/_generated/api.js";
+
+// Usage: node scripts/test-voice.mjs [audio-file]
+// Without a file, uploads a silent WAV (transcription check only).
 const c = new ConvexHttpClient("https://expert-marten-823.convex.cloud");
 const lease = await c.query(api.leases.latest, {});
 const leaseId = lease._id;
-// tiny silent wav
-const n = 16000; const buf = Buffer.alloc(44 + n);
-buf.write("RIFF",0); buf.writeUInt32LE(36+n,4); buf.write("WAVE",8); buf.write("fmt ",12);
-buf.writeUInt32LE(16,16); buf.writeUInt16LE(1,20); buf.writeUInt16LE(1,22); buf.writeUInt32LE(16000,24);
-buf.writeUInt32LE(16000,28); buf.writeUInt16LE(1,32); buf.writeUInt16LE(8,34); buf.write("data",36); buf.writeUInt32LE(n,40); buf.fill(128,44);
+
+let body;
+let contentType = "audio/wav";
+const file = process.argv[2];
+if (file) {
+  body = readFileSync(file);
+  if (file.endsWith(".mp3")) contentType = "audio/mpeg";
+  else if (file.endsWith(".webm")) contentType = "audio/webm";
+} else {
+  const n = 16000;
+  body = Buffer.alloc(44 + n);
+  body.write("RIFF", 0);
+  body.writeUInt32LE(36 + n, 4);
+  body.write("WAVE", 8);
+  body.write("fmt ", 12);
+  body.writeUInt32LE(16, 16);
+  body.writeUInt16LE(1, 20);
+  body.writeUInt16LE(1, 22);
+  body.writeUInt32LE(16000, 24);
+  body.writeUInt32LE(16000, 28);
+  body.writeUInt16LE(1, 32);
+  body.writeUInt16LE(8, 34);
+  body.write("data", 36);
+  body.writeUInt32LE(n, 40);
+  body.fill(128, 44);
+}
+
 const uploadUrl = await c.mutation(api.leases.generateUploadUrl, {});
-const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: buf });
+const res = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": contentType }, body });
 const { storageId } = await res.json();
-console.log("storageId", storageId);
+console.log("leaseId", leaseId, "storageId", storageId);
 const r = await c.action(api.assemblyai.transcribeVoiceNote, { leaseId, storageId });
 console.log("transcribe result:", JSON.stringify(r));
 const notes = await c.query(api.voiceNotes.listByLease, { leaseId });
-console.log("voiceNotes:", JSON.stringify(notes.map(n => ({ status: n.status, error: n.error, url: !!n.audioUrl }))));
+console.log("voiceNotes:", JSON.stringify(notes.map((n) => ({ status: n.status, error: n.error, transcript: n.transcript, url: !!n.audioUrl }))));

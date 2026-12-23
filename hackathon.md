@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** zai/glm-4.7-flash
 - **Started:** 2026-12-22T22:35:39Z
-- **Last updated:** 2026-12-23T05:58:57Z
+- **Last updated:** 2026-12-23T06:43:09Z
 
 ## Partner evidence
 
@@ -24,7 +24,7 @@
 - **Photon:** iMessage bot via the `@photon-ai/convex` component, webhook route and turn handler (`convex/photon.ts`, `convex/http.ts`, `convex/agent.ts`, `convex/convex.config.ts`)
 - **Mastra:** clause extraction, clause judging and demand-letter agents (`convex/mastraAgents.ts`)
 - **AssemblyAI:** voice-note transcription (`convex/assemblyai.ts`)
-- **Revyl:** build tooling, golden-path verification config (`verify.config.ts`)
+- **Revyl:** build tooling, official `@revyl/verify` web config and golden-path script (`verify.config.ts`, `verify/example.mts`)
 - **Supermemory:** tenant memory and landlord history (`convex/supermemory.ts`)
 - **Entire:** build tooling, session logging (`.entire/settings.json`)
 - **Sentry:** pipeline error capture with lease context (`convex/sentry.ts`)
@@ -66,4 +66,5 @@ WorkOS AuthKit wired end-to-end: `Sign in` button in the header, hosted AuthKit,
 - Hedra accepts uploads and job submission; the API wallet is at $0.00, so submit returns `402 INSUFFICIENT_BALANCE` (a run costs $0.73 at 540p). The report falls back to the captioned script until the wallet is topped up.
 - Photon is wired as the real `@photon-ai/convex` component (config, webhook, turn handler); the phone number still needs to be connected in the Photon dashboard to receive real texts.
 - Firecrawl credits are currently at 0, so the live statute refresh falls back to the 29 seeded rules until the account is topped up.
+- The Revyl check is the official `@revyl/verify` setup (web target, `verify/example.mts`); running it needs a Revyl login or `REVYL_API_KEY`.
 - The sample lease is a realistic NYC lease written for the demo (Maple Apartments, Sara Doe); the same pipeline runs on any uploaded PDF.
