@@ -32,7 +32,6 @@ import type * as stack from "../stack.js";
 import type * as supermemory from "../supermemory.js";
 import type * as treg from "../treg.js";
 import type * as users from "../users.js";
-import type * as videos from "../videos.js";
 import type * as voiceNotes from "../voiceNotes.js";
 import type * as workos from "../workos.js";
 
@@ -67,7 +66,6 @@ declare const fullApi: ApiFromModules<{
   supermemory: typeof supermemory;
   treg: typeof treg;
   users: typeof users;
-  videos: typeof videos;
   voiceNotes: typeof voiceNotes;
   workos: typeof workos;
 }>;

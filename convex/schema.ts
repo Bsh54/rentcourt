@@ -107,21 +107,6 @@ export default defineSchema({
     lastLeaseId: v.optional(v.id("leases")),
   }).index("by_user", ["userId"]),
 
-  videos: defineTable({
-    leaseId: v.id("leases"),
-    status: v.union(
-      v.literal("pending"),
-      v.literal("processing"),
-      v.literal("ready"),
-      v.literal("error"),
-    ),
-    hedraJobId: v.optional(v.string()),
-    url: v.optional(v.string()),
-    script: v.optional(v.string()),
-    createdAt: v.number(),
-    updatedAt: v.number(),
-  }).index("by_lease", ["leaseId"]),
-
   events: defineTable({
     leaseId: v.id("leases"),
     step: v.string(),

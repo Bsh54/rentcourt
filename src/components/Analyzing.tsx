@@ -39,10 +39,6 @@ const PIPELINE = [
     label: 'Writing your letter',
     detail: 'demand-letter.txt · ready to send',
   },
-  {
-    label: 'Rendering your video',
-    detail: 'narrated recap · 30s summary',
-  },
 ]
 
 export default function Analyzing({

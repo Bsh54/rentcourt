@@ -2,7 +2,7 @@
 
 - **Project:** RentCourt
 - **Event:** Build Break
-- **What it does:** Upload a New York lease PDF, and RentCourt reads every clause against 29 New York tenant-law rules, cites the statute, prices each violation, writes the demand letter as a Gmail draft, narrates a 30-second recap and checks the landlord's NYC HPD violation record.
+- **What it does:** Upload a New York lease PDF, and RentCourt reads every clause against 29 New York tenant-law rules, cites the statute, prices each violation, writes the demand letter as a Gmail draft and checks the landlord's public footprint and NYC HPD violation record.
 - **Live app:** https://rentcourt.pages.dev
 - **Repo:** https://github.com/Bsh54/rentcourt
 - **Frontend:** Other

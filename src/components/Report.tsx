@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type {
   FindingView,
   HpdCheckView,
@@ -71,125 +71,9 @@ function FindingCard({ f, index }: { f: FindingView; index: number }) {
   )
 }
 
-/* ---------------- video card ---------------- */
-
-const DEFAULT_CAPTIONS = [
-  'Hi Sara. I just read your lease for Maple Apartments.',
-  'Clause 4 asks for two months of deposit. New York allows one. That is $2,300.',
-  'Clause 15 makes you waive repairs. The warranty of habitability cannot be waived.',
-  '7 violations. $5,415 on the table. Your letter is ready to send.',
-]
-
-function splitScript(script?: string): string[] {
-  if (!script) return DEFAULT_CAPTIONS
-  const parts = script
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean)
-  return parts.length ? parts.slice(0, 6) : DEFAULT_CAPTIONS
-}
-
-function VideoCard({ data }: { data: ReportData }) {
-  const captions = splitScript(data.video.script)
-  const [playing, setPlaying] = useState(false)
-  const [cap, setCap] = useState(0)
-
-  useEffect(() => {
-    if (!playing) return
-    if (cap >= captions.length - 1) {
-      const t = setTimeout(() => setPlaying(false), 2600)
-      return () => clearTimeout(t)
-    }
-    const t = setTimeout(() => setCap((c) => c + 1), 2600)
-    return () => clearTimeout(t)
-  }, [playing, cap, captions.length])
-
-  const play = () => {
-    setCap(0)
-    setPlaying(true)
-  }
-
-  const initials = data.tenantName
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-
-  return (
-    <div className="comic-panel overflow-hidden">
-      <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
-        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
-          <Icon name="film" className="h-4 w-4" />
-          Your 30-second summary
-        </span>
-        <span className="font-retro text-[17px] uppercase tracking-wide">RentCourt · narrated recap</span>
-      </div>
-
-      <div className="scanlines relative flex aspect-video flex-col items-center justify-center bg-retro-black px-6 text-center">
-        <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full border-4 border-retro-yellow bg-retro-yellow/10 font-pixel text-2xl text-retro-yellow">
-          {initials || 'RC'}
-        </div>
-        <div className="font-pixel text-[11px] uppercase tracking-widest text-retro-yellow">
-          RentCourt briefing · {data.tenantName}
-        </div>
-
-        {playing ? (
-          <p className="mt-4 max-w-md font-retro text-[21px] leading-snug text-retro-white">
-            {captions[cap]}
-          </p>
-        ) : (
-          <button
-            onClick={play}
-            className="mt-4 inline-flex items-center gap-2 border-2 border-retro-yellow px-4 py-1.5 font-pixel text-[12px] uppercase text-retro-yellow transition-transform hover:-translate-y-0.5"
-          >
-            <Icon name="play" className="h-3.5 w-3.5" />
-            Play video
-          </button>
-        )}
-
-        <div className="absolute bottom-0 left-0 h-1.5 w-full bg-retro-white/15">
-          <div
-            className="h-full bg-retro-yellow transition-all duration-500"
-            style={{ width: playing ? `${((cap + 1) / captions.length) * 100}%` : '0%' }}
-          />
-        </div>
-      </div>
-
-      {playing && (
-        <div className="border-t-[3px] border-retro-black bg-retro-white px-4 py-2 font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
-          narration · caption {cap + 1}/{captions.length}
-        </div>
-      )}
-    </div>
-  )
-}
-
 /* ---------------- letter card ---------------- */
 
 function LetterCard({ data }: { data: ReportData }) {
-  const [copied, setCopied] = useState(false)
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(data.letter.body)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
-  }
-
-  const download = () => {
-    const blob = new Blob([data.letter.body], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'rentcourt-demand-letter.txt'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
@@ -205,16 +89,6 @@ function LetterCard({ data }: { data: ReportData }) {
       <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap bg-retro-white px-5 py-4 font-retro text-[18px] leading-snug text-retro-black/90">
         {data.letter.body || 'Writing your letter…'}
       </pre>
-
-      <div className="flex flex-wrap gap-3 border-t-[3px] border-retro-black px-4 py-3">
-        <button onClick={copy} className="btn-pixel !px-3.5 !py-2 !text-[11px]">
-          <Icon name={copied ? 'check' : 'copy'} className="h-3.5 w-3.5" />
-          {copied ? 'Copied' : 'Copy letter'}
-        </button>
-        <button onClick={download} className="btn-pixel-ghost !px-3.5 !py-2 !text-[11px]">
-          Download .txt
-        </button>
-      </div>
 
       <DeliveryRow delivery={data.delivery} />
     </div>
@@ -601,10 +475,9 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
           </section>
         )}
 
-        {/* letter + video */}
-        <section className="mb-10 grid gap-6 lg:grid-cols-2">
+        {/* demand letter */}
+        <section className="mb-10">
           <LetterCard data={data} />
-          <VideoCard data={data} />
         </section>
 
         {/* live-only extra (voice note recorder) */}

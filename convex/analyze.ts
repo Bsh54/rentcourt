@@ -4,7 +4,7 @@
  * RentCourt — the analysis pipeline (one Convex action).
  *
  *   PDF bytes -> text -> clauses -> (Mastra | rule engine) -> findings
- *   -> demand letter -> Hedra recap video -> Supermemory profile
+ *   -> demand letter -> Composio Gmail draft -> Treg / Anchor / Supermemory
  *
  * Every step writes to Convex, so the report screen updates live while this
  * runs. The deterministic judge in judge.ts is always the safety net: the
@@ -225,23 +225,7 @@ export const analyzeLease = internalAction({
         detail: "Demand letter written",
       });
 
-      /* ---------- 6. recap script + delivery + landlord check + memory (background) ---------- */
-      const firstName = meta.tenantName.split(" ")[0];
-      const script = [
-        `Hi ${firstName}. I just read your lease for ${meta.buildingName}.`,
-        `${findings.length} clauses break New York law.`,
-        ...findings.map((f) => `Clause ${f.clauseNumber}: ${f.title}.`),
-        `That is $${Math.round(totalRecoverable / 100).toLocaleString("en-US")} on the table. Your letter is ready to send.`,
-      ].join(" ");
-
-      // The 30-second recap is a native captioned player (see Report's VideoCard):
-      // store the script so the report can narrate it with no external render step.
-      await ctx.runMutation(api.videos.save, {
-        leaseId,
-        status: "ready",
-        script,
-      });
-
+      /* ---------- 6. delivery + landlord check + memory (background) ---------- */
       // Composio drops the demand letter into the tenant's Gmail drafts (Mode A).
       await ctx.scheduler.runAfter(0, api.composio.prepareLetterDraft, { leaseId });
       await ctx.scheduler.runAfter(0, api.supermemory.saveLeaseMemory, {

@@ -16,7 +16,6 @@ export default function LiveReport({
   const findings = useQuery(api.findings.listByLease, args);
   const clauses = useQuery(api.clauses.listByLease, args);
   const letter = useQuery(api.letters.getByLease, args);
-  const video = useQuery(api.videos.getByLease, args);
   const landlordCheck = useQuery(api.landlordChecks.getByLease, args);
   const hpdCheck = useQuery(api.hpdChecks.getByLease, args);
   const memory = useQuery(api.memories.getByLease, args);
@@ -40,7 +39,6 @@ export default function LiveReport({
         findings,
         clauses,
         letter,
-        video,
         landlordCheck,
         memory,
         voiceNotes ?? [],

@@ -64,7 +64,6 @@ export interface ReportData {
   findings: FindingView[];
   okClauses: OkClauseView[];
   letter: { subject: string; body: string };
-  video: { status: string; url?: string; script?: string };
   live: boolean;
   landlordCheck?: LandlordCheckView | null;
   hpdCheck?: HpdCheckView | null;

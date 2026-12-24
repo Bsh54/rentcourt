@@ -38,7 +38,6 @@ export function staticReportData(): ReportData {
       subject: "Lease at Maple Apartments: 7 clauses that violate New York law",
       body: LETTER_BODY,
     },
-    video: { status: "pending" },
     live: false,
     landlordCheck: null,
     hpdCheck: null,
@@ -54,7 +53,6 @@ export function buildReportData(
   findings: any[],
   clauses: any[],
   letter: any,
-  video: any,
   check?: any,
   memory?: any,
   voiceNotes?: any[],
@@ -95,9 +93,6 @@ export function buildReportData(
     letter: letter
       ? { subject: letter.subject, body: letter.body }
       : { subject: "", body: "" },
-    video: video
-      ? { status: video.status, url: video.url, script: video.script }
-      : { status: "pending" },
     live: true,
     landlordCheck: check
       ? {

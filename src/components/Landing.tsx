@@ -25,18 +25,18 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: 'mail',
-    title: 'A letter you can send',
-    text: 'Every report comes with a ready-to-send demand letter to your landlord, listing each illegal clause and the law behind it.',
+    title: 'A letter, ready in your Gmail',
+    text: 'The demand letter lands as a draft in your own Gmail, listing each illegal clause and the law behind it. Review it and hit send.',
   },
   {
-    icon: 'film',
-    title: 'Say it in 30 seconds',
-    text: 'A short avatar video walks you through what we found. Perfect to forward to a roommate or a friend who is about to sign.',
+    icon: 'building',
+    title: 'We check your landlord',
+    text: 'We pull your landlord\u2019s public footprint and their open NYC HPD building violations, so you know who you are dealing with.',
   },
   {
-    icon: 'chat',
-    title: 'Report on iMessage',
-    text: 'Your results land in your messages, and we nudge you before your lease renewal date so nothing slips through.',
+    icon: 'mic',
+    title: 'Talk to your case file',
+    text: 'Record a quick voice note about what happened. We transcribe it and keep it with your lease and findings.',
   },
   {
     icon: 'brain',

@@ -2,7 +2,7 @@
 
 Lease review for New York renters. Upload a lease PDF, RentCourt reads every clause against New
 York tenant law, cites the statute each clause breaks, prices the violation, writes the demand
-letter to send as a Gmail draft, narrates a 30-second recap and checks the landlord's record.
+letter to send as a Gmail draft and checks the landlord's public and NYC HPD record.
 
 Built for **Build Break** (Convex, Dec 14 – Jan 15, 2027; weekly entries close Sunday 11:59 PM PT, final deadline Fri Jan 15, 2027, 5:00 PM PT).
 
@@ -58,7 +58,7 @@ the cap and the 5-day grace period).
 | --- | --- | --- |
 | Landing | `src/components/Landing.tsx` | hero, how it works, live sample report, features, audience, FAQ, CTA |
 | Analyzing | `src/components/Analyzing.tsx` | live pipeline progress, streamed from Convex `leases.get` + `events` |
-| Report | `src/components/Report.tsx` | verdict panel, finding cards with citations, OK clauses, demand letter + Gmail draft, narrated recap, landlord check, HPD violations, tenant memory, voice note recorder |
+| Report | `src/components/Report.tsx` | verdict panel, finding cards with citations, OK clauses, demand letter + Gmail draft, landlord check, HPD violations, tenant memory, voice note recorder |
 
 Reads are Convex realtime subscriptions: the report fills itself while the pipeline runs.
 
@@ -68,8 +68,8 @@ Reads are Convex realtime subscriptions: the report fills itself while the pipel
 
 ```
 convex/
-  schema.ts          users · leases · clauses · rules · findings · letters · profiles · videos · events
-  analyze.ts         pipeline action: PDF → text → clauses → judge → letter → recap / Composio / Treg / Anchor / profile
+  schema.ts          users · leases · clauses · rules · findings · letters · profiles · events
+  analyze.ts         pipeline action: PDF → text → clauses → judge → letter → Composio / Treg / Anchor / profile
   judge.ts           deterministic NY rule engine (29 rules, multi-finding) + clause splitter + letter
   rulesData.ts       29 cited rules (GOL, RPL, RPAPL, Exec. Law, NYC Admin Code)
   mastraAgents.ts    Mastra agents: clauseExtractor · clauseJudge · letterWriter (RodiumAI)
@@ -97,7 +97,7 @@ scripts/
   test-voice.mjs     AssemblyAI transcription test
 ```
 
-Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`, `events`,
+Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `events`,
 `profiles`, `landlordChecks`, `hpdChecks`, `letterDeliveries`, `memories`, `voiceNotes`, `users`, `workos`, `stack`.
 
 ---
@@ -152,15 +152,15 @@ COMPOSIO_API_KEY      COMPOSIO_GMAIL_AUTH_CONFIG_ID           ANCHOR_API_KEY
 
 Set with `npx convex env set NAME value`. The front-end only needs `VITE_CONVEX_URL` in `.env.local`.
 
-Every partner fails soft: without a key, the deterministic rule engine, template letter and narrated
-recap still complete the demo. Composio needs `COMPOSIO_API_KEY` plus a Gmail auth config id; Anchor
-needs `ANCHOR_API_KEY`; both show a "connect / add key" state until then.
+Every partner fails soft: without a key, the deterministic rule engine and template letter still
+complete the demo. Composio needs `COMPOSIO_API_KEY` plus a Gmail auth config id; Anchor needs
+`ANCHOR_API_KEY`; both show a "connect / add key" state until then.
 
 ---
 
 ## 8. Testing
 
-- Sample pipeline: 18 clauses → 7 findings → **$5,415 recoverable** → demand letter → narrated recap, ~30–60 s.
+- Sample pipeline: 18 clauses → 7 findings → **$5,415 recoverable** → demand letter, ~30–60 s.
 - Composio: once Gmail is linked, the demand letter is created as a draft in the tenant's own mailbox (Mode A).
 - Anchor Browser: drives the NYC HPD portal for the landlord's open violation record.
 - Real PDF upload: `leases.create` → `generateUploadUrl` → upload → `attachFile` → same 7 findings

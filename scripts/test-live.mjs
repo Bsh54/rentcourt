@@ -19,8 +19,6 @@ const clauses = await c.query(api.clauses.listByLease, { leaseId });
 console.log("clauses:", clauses.length);
 const letter = await c.query(api.letters.getByLease, { leaseId });
 console.log("letter subject:", letter?.subject, "| body len:", letter?.body?.length);
-const video = await c.query(api.videos.getByLease, { leaseId });
-console.log("video:", JSON.stringify(video));
 const rules = await c.query(api.rules.listByCity, { city: "new-york" });
 console.log("rules fetchedAt/len:", rules.map(r => `${r.key}:${r.fetchedAt ?? "-"}:${(r.rawMarkdown ?? "").length}`).join(" | "));
 const events = await c.query(api.events.listByLease, { leaseId });

@@ -196,6 +196,6 @@ export const STEPS = [
   {
     n: '04',
     title: 'Get your report',
-    text: 'Illegal clauses, dollars recoverable, a letter to send, and a 30-second video.',
+    text: 'Illegal clauses, dollars recoverable, and a demand letter ready in your Gmail drafts.',
   },
 ]

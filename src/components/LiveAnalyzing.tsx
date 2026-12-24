@@ -8,7 +8,7 @@ const STAGE: Record<string, number> = {
   clauses: 2,
   comparing: 3,
   letter: 4,
-  done: 6,
+  done: 5,
   error: 2,
 };
 
@@ -18,7 +18,6 @@ const LABELS = [
   "Reading every clause",
   "Checking against NY rules",
   "Writing your letter",
-  "Rendering your video",
 ];
 
 const money = (cents: number) => "$" + Math.round(cents / 100).toLocaleString("en-US");
@@ -35,7 +34,6 @@ export default function LiveAnalyzing({
   const clauses = useQuery(api.clauses.listByLease, args);
   const findings = useQuery(api.findings.listByLease, args);
   const letter = useQuery(api.letters.getByLease, args);
-  const video = useQuery(api.videos.getByLease, args);
 
   if (!lease) return null;
 
@@ -50,11 +48,6 @@ export default function LiveAnalyzing({
       ? `${findings.length} violations · ${money(total)} recoverable`
       : "comparing clauses to NY rules…",
     letter ? "demand-letter ready to send" : "waiting for findings…",
-    video?.status === "ready"
-      ? "narrated recap ready"
-      : video?.status === "processing"
-        ? "preparing your recap · 30s summary"
-        : "narrated recap · 30s summary",
   ];
 
   const steps: PipelineStep[] = LABELS.map((label, i) => ({
@@ -68,7 +61,7 @@ export default function LiveAnalyzing({
   return (
     <Analyzing
       steps={steps}
-      progress={stage >= 6 ? 100 : Math.round((stage / 6) * 100)}
+      progress={stage >= 5 ? 100 : Math.round((stage / 5) * 100)}
       filename={lease.filename}
       subtitle={subtitle || "reading…"}
       done={lease.status === "done"}
