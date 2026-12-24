@@ -131,6 +131,9 @@ export const analyzeLease = internalAction({
       }));
 
       const findings: FindingDraft[] = [];
+      // One finding per rule: a long real lease can trip the same rule in
+      // several clauses; show it once (keeps the report clean and the count stable).
+      const seenRuleKeys = new Set<string>();
       for (const clause of clauses) {
         // Deterministic engine runs on every clause: several rules can fire on
         // the same clause (e.g. late-fee cap + 5-day grace).
@@ -177,6 +180,7 @@ export const analyzeLease = internalAction({
           // really violates the cited rule, dropping false positives on real
           // leases (flood disclosure read as "no children", etc.). LLM-authored
           // findings are already vetted and skip the gate.
+          if (seenRuleKeys.has(finding.ruleKey)) continue;
           if (finding.engine === "rules") {
             const keep = await mastraVerifyFinding(clause.text, {
               title: finding.title,
@@ -185,6 +189,7 @@ export const analyzeLease = internalAction({
             });
             if (!keep) continue;
           }
+          seenRuleKeys.add(finding.ruleKey);
           findings.push(finding);
           await ctx.runMutation(api.findings.addOne, {
             ...finding,
@@ -199,6 +204,8 @@ export const analyzeLease = internalAction({
         ? judgeStatement(lease.tenantStatement, meta.monthlyRentCents)
         : [];
       for (const finding of statementFindings) {
+        if (seenRuleKeys.has(finding.ruleKey)) continue;
+        seenRuleKeys.add(finding.ruleKey);
         findings.push(finding);
         await ctx.runMutation(api.findings.addOne, { ...finding, leaseId });
         await sleep(220);

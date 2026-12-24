@@ -143,6 +143,36 @@ export default function App() {
     }
   };
 
+  /** Gallery: analyze one of the hosted real example leases. */
+  const startExample = async (file: string, title: string) => {
+    if (!convexClient) {
+      setLeaseId(null);
+      setScreen("analyzing");
+      return;
+    }
+    try {
+      const res = await fetch((import.meta.env.BASE_URL || "/") + file);
+      const blob = await res.blob();
+      const id: any = await convexClient.mutation(api.leases.create, {
+        filename: `${title}.pdf`,
+        city: "new-york",
+        ...(user ? { userId: user.userId as any } : {}),
+      });
+      const uploadUrl: any = await convexClient.mutation(api.leases.generateUploadUrl, {});
+      const up = await fetch(uploadUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/pdf" },
+        body: blob,
+      });
+      const { storageId } = await up.json();
+      await convexClient.mutation(api.leases.attachFile, { leaseId: id, fileId: storageId });
+      setLeaseId(id);
+      setScreen("intake");
+    } catch (err) {
+      console.error("startExample failed", err);
+    }
+  };
+
   /** "Upload your lease" → open the file picker. */
   const startUpload = () => {
     if (!convexClient) {
@@ -209,7 +239,9 @@ export default function App() {
         </div>
       )}
 
-      {screen === "landing" && <Landing onStart={startUpload} onSample={startSample} />}
+      {screen === "landing" && (
+        <Landing onStart={startUpload} onSample={startSample} onUseExample={startExample} />
+      )}
 
       {screen === "intake" && convexClient && leaseId && (
         <Intake leaseId={leaseId} onStart={() => setScreen("analyzing")} />
