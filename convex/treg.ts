@@ -93,6 +93,11 @@ function extractText(payload: any): string {
 
 /** Turn the Treg answer into a short, readable digest for the Report card. */
 function digest(raw: string): string {
+  // A rate-limit or upstream error comes back as a status JSON, not results.
+  // Show a clean line instead of dumping the raw object into the report.
+  if (/"status"\s*:\s*(429|5\d\d|4\d\d)/.test(raw) || /rate.?limit|retry_after/i.test(raw)) {
+    return "Landlord records are busy right now (rate limited). Try again in a moment.";
+  }
   // Treg returns a JSON string: { status, endpoint_id, cost_usd, body: { output: { results: [...] } } }
   try {
     const parsed = JSON.parse(raw);
