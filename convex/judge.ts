@@ -36,7 +36,7 @@ export interface FindingDraft {
   sourceUrl: string;
   sourceLabel: string;
   estimatedValueCents: number;
-  engine: "rules" | "mastra";
+  engine: "rules" | "mastra" | "statement";
 }
 
 /* ------------------------------------------------------------------ */
@@ -718,6 +718,130 @@ export function judgeClause(clause: ClauseDraft, monthlyRentCents: number): Find
 }
 
 /* ------------------------------------------------------------------ */
+/* Tenant statement judge — what the tenant reported, mapped to NY law */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The tenant's own words (a transcribed voice note) describe things that
+ * happen in real life, not clauses in the lease: no heat, a deposit never
+ * returned, a landlord who lets himself in. Each reported issue is mapped to
+ * the New York right it implicates, with the real statute cited. Nothing is
+ * invented: an issue only becomes a finding when its keywords clearly match a
+ * protected right, and every finding is flagged `engine: "statement"` so the
+ * report shows it under "What you told us", separate from the lease clauses.
+ */
+export function judgeStatement(statement: string, _monthlyRentCents?: number): FindingDraft[] {
+  const text = (statement ?? "").trim();
+  if (text.length < 8) return [];
+  const low = text.toLowerCase();
+  const out: FindingDraft[] = [];
+  const seen = new Set<string>();
+
+  const add = (
+    ruleKey: string,
+    severity: Severity,
+    title: string,
+    explanation: string,
+    law: { citation: string; sourceUrl: string },
+    value: number,
+  ) => {
+    if (seen.has(ruleKey)) return;
+    seen.add(ruleKey);
+    out.push({
+      clauseNumber: 0,
+      page: 0,
+      ruleKey,
+      verdict: "violation",
+      severity,
+      title,
+      explanation,
+      evidenceQuote: text.length > 300 ? text.slice(0, 300) + "…" : text,
+      citation: law.citation,
+      sourceUrl: law.sourceUrl,
+      sourceLabel: sourceLabel(law.sourceUrl),
+      estimatedValueCents: value,
+      engine: "statement",
+    });
+  };
+
+  const has = (re: RegExp) => re.test(low);
+
+  if (has(/\b(no|without|lack of|never|cut off|cut the|shut off|not? working|broken)\b[^.]{0,30}\bheat/)
+    || has(/\bheat(ing)?\b[^.]{0,30}(not working|broken|off|never|cold|freezing)/)
+    || has(/\b(freezing|too cold|no warmth)\b/)) {
+    add("ny_heat", "high",
+      "You reported no heat",
+      "New York City requires heat from October 1 through May 31: at least 68°F by day and 62°F overnight. A landlord who fails to provide it is in violation and you can file an HPD complaint.",
+      LAW.heat, 30000);
+  }
+
+  if (has(/\bno hot water|without hot water|hot water (is )?(off|out|not working|never)/)) {
+    add("ny_hot_water", "high",
+      "You reported no hot water",
+      "Hot water at 120°F must be available from 6 am to midnight every day. Losing it is a violation of the housing maintenance code.",
+      LAW.hotWater, 15000);
+  }
+
+  if (has(/deposit/) && has(/(kept|keep|never (got|returned|gave)|didn'?t (return|give back)|won'?t return|haven'?t (gotten|received)|not returned|still (have|has) my deposit)/)) {
+    add("ny_deposit_return", "high",
+      "You reported your deposit was not returned",
+      "New York requires the security deposit back within 14 days of move-out, with an itemized statement of any deduction. Past that, the landlord may forfeit the right to keep any of it.",
+      LAW.depositReturn, 100000);
+  }
+
+  if (has(/(mold|leak|leaking|broken|not fixed|won'?t fix|refuses? to (fix|repair)|no repairs?|disrepair|infestation|roaches|rats|mice|pests|ceiling|plumbing)/)) {
+    add("ny_habitability", "high",
+      "You reported unaddressed repairs",
+      "The warranty of habitability guarantees a safe, livable home. Conditions like leaks, mold or pests that the landlord will not fix are a breach, and the warranty cannot be waived.",
+      LAW.habitability, 120000);
+  }
+
+  if (has(/(enters?|entered|comes? in|came in|lets? (him|her|them)self in|walks? in|walked in|without (any |prior |my )?(notice|permission|warning)|no notice|unannounced|barges? in|changed the locks|locked me out)/)) {
+    add("ny_entry_access", "medium",
+      "You reported the landlord entering without notice",
+      "A landlord may only enter at a reasonable time and in a reasonable manner, with notice except in an emergency. Entering at will, or locking a tenant out, is not allowed.",
+      LAW.entryAccess, 5000);
+  }
+
+  if (has(/(smoke|carbon monoxide|co)\b[^.]{0,20}(detector|alarm)/) && has(/(no|without|missing|broken|not working)/)) {
+    add("ny_smoke_co", "medium",
+      "You reported a missing smoke / CO detector",
+      "The owner must provide and maintain working smoke and carbon monoxide detectors. A missing or dead detector is a violation.",
+      LAW.smokeCo, 5000);
+  }
+
+  if (has(/lead (paint|based)|lead hazard|lead poisoning/)) {
+    add("ny_lead_paint", "high",
+      "You reported a possible lead-paint hazard",
+      "In a pre-1978 building with a child under six, the owner must inspect for and fix lead-based paint hazards and give you the lead disclosure.",
+      LAW.leadPaint, 25000);
+  }
+
+  if (has(/(raised|increased|increase|hiked|went up)[^.]{0,20}rent|rent[^.]{0,20}(raised|increased|went up|hike)/) && has(/(no notice|without notice|suddenly|overnight|no warning)/)) {
+    add("ny_rent_increase_notice", "medium",
+      "You reported a rent increase without proper notice",
+      "A rent increase of 5% or more needs 30, 60 or 90 days written notice depending on how long you have lived there. A sudden increase skips that protection.",
+      LAW.rentIncrease, 10000);
+  }
+
+  if (has(/(locked me out|changed the locks|threw me out|evict(ed|ing)?|kicked me out|shut off (my )?(power|electric|water|gas)|utilities (off|cut))/)) {
+    add("ny_eviction_notice", "high",
+      "You reported a lockout or self-help eviction",
+      "A landlord cannot evict by changing the locks, removing your things or shutting off utilities. Eviction only happens through a court process after a 14-day written demand.",
+      LAW.eviction, 20000);
+  }
+
+  if (has(/(roommate|partner|girlfriend|boyfriend|another person)[^.]{0,30}(not allowed|can'?t|won'?t let|refus)/)) {
+    add("ny_roommate", "medium",
+      "You reported being denied a roommate",
+      "A tenant who lives in the apartment as their primary residence may have one additional occupant plus their dependent children. A blanket refusal is not lawful.",
+      LAW.roommate, 50000);
+  }
+
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
 /* Lease metadata                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -756,10 +880,20 @@ export function buildLetter(args: {
     citation: string;
     explanation: string;
   }>;
+  reportedIssues?: Array<{
+    title: string;
+    citation: string;
+    explanation: string;
+  }>;
 }): { subject: string; body: string } {
   const lines = args.findings.map((f, i) => {
     return `${i + 1}. Clause ${f.clauseNumber}: ${f.title}. ${f.explanation} (${f.citation})`;
   });
+  const reported = args.reportedIssues ?? [];
+  const reportedLines = reported.map((r, i) => {
+    return `${i + 1}. ${r.title}. ${r.explanation} (${r.citation})`;
+  });
+
   const subject = `Lease at ${args.buildingName}: ${args.findings.length} clauses that violate New York law`;
   const body = [
     `Dear ${args.landlordName},`,
@@ -769,8 +903,16 @@ export function buildLetter(args: {
     "After reviewing the lease against New York State law, I have identified the following clauses that violate tenant protections:",
     "",
     ...lines,
+    ...(reportedLines.length
+      ? [
+          "",
+          "In addition, I am raising the following conditions I have experienced, which New York law also addresses:",
+          "",
+          ...reportedLines,
+        ]
+      : []),
     "",
-    "Please confirm in writing that these clauses will be amended.",
+    "Please confirm in writing that these clauses will be amended and the conditions above addressed.",
     "",
     "Sincerely,",
     args.tenantName,

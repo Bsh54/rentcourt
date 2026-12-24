@@ -9,6 +9,7 @@ export interface FindingView {
   sourceLabel: string;
   estimatedValueCents: number;
   severity: string;
+  engine?: string; // rules | mastra | statement
 }
 
 export interface OkClauseView {

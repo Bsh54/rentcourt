@@ -88,6 +88,7 @@ export function buildReportData(
       sourceLabel: f.sourceLabel,
       estimatedValueCents: f.estimatedValueCents,
       severity: f.severity,
+      engine: f.engine,
     })),
     okClauses,
     letter: letter

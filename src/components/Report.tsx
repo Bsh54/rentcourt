@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type {
   FindingView,
   HpdCheckView,
@@ -12,8 +11,6 @@ import { Icon } from './Icon'
 interface ReportProps {
   data: ReportData
   onRestart: () => void
-  /** Live-only extras (voice note recorder, …) rendered before the restart buttons. */
-  extra?: ReactNode
 }
 
 const formatMoney = (cents: number) => '$' + Math.round(cents / 100).toLocaleString('en-US')
@@ -21,11 +18,12 @@ const formatMoney = (cents: number) => '$' + Math.round(cents / 100).toLocaleStr
 /* ---------------- finding card ---------------- */
 
 function FindingCard({ f, index }: { f: FindingView; index: number }) {
+  const reported = f.engine === 'statement'
   return (
     <article className="comic-panel p-5 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-retro text-[18px] uppercase tracking-wider text-retro-black/60">
-          #{index + 1} · Clause {f.clauseNumber} · page {f.page}
+          {reported ? `#${index + 1} · You reported this` : `#${index + 1} · Clause ${f.clauseNumber} · page ${f.page}`}
         </span>
         <span className="inline-flex items-center gap-1 border-2 border-retro-black bg-retro-red px-2.5 py-0.5 font-pixel text-[10px] uppercase text-retro-white">
           <Icon name="x" className="h-3 w-3" />
@@ -39,7 +37,7 @@ function FindingCard({ f, index }: { f: FindingView; index: number }) {
 
       <blockquote className="mt-3 border-l-4 border-retro-black bg-retro-yellow/25 px-4 py-3">
         <div className="font-retro text-[16px] uppercase tracking-wider text-retro-black/55">
-          Lease says
+          {reported ? 'You said' : 'Lease says'}
         </div>
         <p className="mt-1 font-retro text-[20px] leading-snug text-retro-black">
           “{f.evidenceQuote}”
@@ -356,7 +354,9 @@ function MemoryCard({
 
 /* ---------------- report ---------------- */
 
-export default function Report({ data, onRestart, extra }: ReportProps) {
+export default function Report({ data, onRestart }: ReportProps) {
+  const reportedFindings = data.findings.filter((f) => f.engine === 'statement')
+  const clauseFindings = data.findings.filter((f) => f.engine !== 'statement')
   return (
     <main className="px-4 py-8 md:px-8 md:py-10">
       <div className="mx-auto max-w-5xl">
@@ -430,7 +430,7 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
           </div>
         )}
 
-        {/* findings */}
+        {/* findings from the lease */}
         <section className="mb-10">
           <h2 className="mb-4 flex items-center gap-3 font-pixel text-lg uppercase md:text-xl">
             <span className="border-2 border-retro-black bg-retro-red px-2 py-0.5 font-pixel text-[11px] uppercase text-retro-white">
@@ -439,11 +439,31 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
             What we found
           </h2>
           <div className="grid gap-5 md:grid-cols-2">
-            {data.findings.map((f, i) => (
+            {clauseFindings.map((f, i) => (
               <FindingCard key={`${f.clauseNumber}-${i}`} f={f} index={i} />
             ))}
           </div>
         </section>
+
+        {/* issues the tenant reported (voice note) */}
+        {reportedFindings.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-2 flex items-center gap-3 font-pixel text-lg uppercase md:text-xl">
+              <span className="border-2 border-retro-black bg-retro-black px-2 py-0.5 font-pixel text-[11px] uppercase text-retro-yellow">
+                You said
+              </span>
+              What you told us
+            </h2>
+            <p className="mb-4 font-retro text-[18px] leading-snug text-retro-black/60">
+              Based on your voice note. Each one is matched to the New York right it implicates, with the statute cited.
+            </p>
+            <div className="grid gap-5 md:grid-cols-2">
+              {reportedFindings.map((f, i) => (
+                <FindingCard key={`reported-${i}`} f={f} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ok clauses */}
         {data.okClauses.length > 0 && (
@@ -479,9 +499,6 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
         <section className="mb-10">
           <LetterCard data={data} />
         </section>
-
-        {/* live-only extra (voice note recorder) */}
-        {extra && <section className="mb-10">{extra}</section>}
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <button onClick={onRestart} className="btn-pixel-ghost">

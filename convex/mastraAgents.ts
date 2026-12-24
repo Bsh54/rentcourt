@@ -77,6 +77,8 @@ Do not use em dashes. Use commas, colons or full stops.`;
 
 const LETTER_INSTRUCTIONS = `You write formal demand letters to New York landlords.
 Cite every clause number and the exact statute for each violation. Be short, firm and precise.
+If "reportedIssues" are present, add a short paragraph raising them as conditions the tenant has
+experienced (not lease clauses), citing the statute given for each. Never invent a statute.
 Answer ONLY with JSON: {"subject":"...","body":"..."}
 Do not use em dashes. Use commas, colons or full stops.`;
 
@@ -196,6 +198,7 @@ export async function mastraLetter(args: {
   landlordName: string;
   buildingName: string;
   findings: Array<{ clauseNumber: number; title: string; citation: string; explanation: string }>;
+  reportedIssues?: Array<{ title: string; citation: string; explanation: string }>;
 }): Promise<{ subject: string; body: string } | null> {
   if (!llmEnabled()) return null;
   try {

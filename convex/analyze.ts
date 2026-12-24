@@ -20,6 +20,7 @@ import {
   buildLetter,
   detectMeta,
   judgeClauseAll,
+  judgeStatement,
   splitClauses,
   type FindingDraft,
 } from "./judge";
@@ -176,6 +177,23 @@ export const analyzeLease = internalAction({
         }
       }
 
+      /* ---------- 4b. what the tenant told us (voice note) -> NY rights ---------- */
+      const statementFindings = lease.tenantStatement
+        ? judgeStatement(lease.tenantStatement, meta.monthlyRentCents)
+        : [];
+      for (const finding of statementFindings) {
+        findings.push(finding);
+        await ctx.runMutation(api.findings.addOne, { ...finding, leaseId });
+        await sleep(220);
+      }
+      if (statementFindings.length) {
+        await ctx.runMutation(api.events.log, {
+          leaseId,
+          step: "statement",
+          detail: `${statementFindings.length} issues you reported, mapped to NY law`,
+        });
+      }
+
       const totalRecoverable = findings.reduce(
         (sum, f) => sum + f.estimatedValueCents,
         0,
@@ -199,12 +217,21 @@ export const analyzeLease = internalAction({
         tenantName: meta.tenantName,
         landlordName: meta.landlordName,
         buildingName: meta.buildingName,
-        findings: findings.map((f) => ({
-          clauseNumber: f.clauseNumber,
-          title: f.title,
-          citation: f.citation,
-          explanation: f.explanation,
-        })),
+        findings: findings
+          .filter((f) => f.engine !== "statement")
+          .map((f) => ({
+            clauseNumber: f.clauseNumber,
+            title: f.title,
+            citation: f.citation,
+            explanation: f.explanation,
+          })),
+        reportedIssues: findings
+          .filter((f) => f.engine === "statement")
+          .map((f) => ({
+            title: f.title,
+            citation: f.citation,
+            explanation: f.explanation,
+          })),
       };
       const letter =
         (await mastraLetter(letterInput)) ?? buildLetter(letterInput);

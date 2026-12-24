@@ -57,8 +57,9 @@ the cap and the 5-day grace period).
 | Screen | File | What it shows |
 | --- | --- | --- |
 | Landing | `src/components/Landing.tsx` | hero, how it works, live sample report, features, audience, FAQ, CTA |
+| Intake | `src/components/Intake.tsx` | optional voice note before analysis; AssemblyAI transcribes it, the text is saved on the lease and feeds the judge and letter |
 | Analyzing | `src/components/Analyzing.tsx` | live pipeline progress, streamed from Convex `leases.get` + `events` |
-| Report | `src/components/Report.tsx` | verdict panel, finding cards with citations, OK clauses, demand letter + Gmail draft, landlord check, HPD violations, tenant memory, voice note recorder |
+| Report | `src/components/Report.tsx` | verdict panel, lease finding cards with citations, "What you told us" reported issues, OK clauses, demand letter + Gmail draft, landlord check, HPD violations, tenant memory |
 
 Reads are Convex realtime subscriptions: the report fills itself while the pipeline runs.
 
@@ -70,7 +71,7 @@ Reads are Convex realtime subscriptions: the report fills itself while the pipel
 convex/
   schema.ts          users · leases · clauses · rules · findings · letters · profiles · events
   analyze.ts         pipeline action: PDF → text → clauses → judge → letter → Composio / Treg / Anchor / profile
-  judge.ts           deterministic NY rule engine (29 rules, multi-finding) + clause splitter + letter
+  judge.ts           deterministic NY rule engine (29 rules, multi-finding) + clause splitter + letter + statement judge (voice note to NY rights)
   rulesData.ts       29 cited rules (GOL, RPL, RPAPL, Exec. Law, NYC Admin Code)
   mastraAgents.ts    Mastra agents: clauseExtractor · clauseJudge · letterWriter (RodiumAI)
   firecrawlLaw.ts    refresh of 15 live statute pages shared by the 29 rules
@@ -87,7 +88,7 @@ convex/
   stack.ts           partner proof hub: packages, env names, hosts, files
 
 src/
-  components/        Landing · Analyzing · Report · LiveReport · VoiceNoteCard · Upload · Footer · Icon
+  components/        Landing · Intake · Analyzing · Report · LiveReport · LiveAnalyzing · Header · Footer · Icon
   lib/               types · reportData · convex client
   data/sample.ts     static sample payload used by the landing preview
 

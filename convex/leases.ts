@@ -44,7 +44,10 @@ export const create = mutation({
   },
 });
 
-/** Step 3: attach the stored PDF and kick off the analysis action. */
+/**
+ * Step 3: attach the stored PDF. Analysis is started separately by
+ * `beginAnalysis`, after the optional voice-note intake step.
+ */
 export const attachFile = mutation({
   args: {
     leaseId: v.id("leases"),
@@ -53,8 +56,55 @@ export const attachFile = mutation({
   handler: async (ctx, { leaseId, fileId }) => {
     await ctx.db.patch(leaseId, {
       fileId,
+      statusMessage: "Ready to analyze",
+      updatedAt: Date.now(),
+    });
+    return leaseId;
+  },
+});
+
+/**
+ * Demo shortcut: seed the built-in NYC sample lease (Maple Apartments / Sara Doe)
+ * WITHOUT starting analysis, so the voice-note intake can run first.
+ */
+export const createSample = mutation({
+  args: { userId: v.optional(v.id("users")) },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    return await ctx.db.insert("leases", {
+      filename: "nyc-sample-lease.pdf",
+      city: "new-york",
+      status: "uploaded",
+      statusMessage: "Ready to analyze",
+      rawText: SAMPLE_LEASE_TEXT,
+      pageCount: 8,
+      isSample: true,
+      userId: args.userId,
+      createdAt: now,
+      updatedAt: now,
+    });
+  },
+});
+
+/** Save what the tenant told us (transcribed voice note) before analysis runs. */
+export const setStatement = mutation({
+  args: { leaseId: v.id("leases"), statement: v.string() },
+  handler: async (ctx, { leaseId, statement }) => {
+    await ctx.db.patch(leaseId, {
+      tenantStatement: statement.slice(0, 4000),
+      updatedAt: Date.now(),
+    });
+  },
+});
+
+/** Start (or restart) the analysis pipeline for a lease. */
+export const beginAnalysis = mutation({
+  args: { leaseId: v.id("leases") },
+  handler: async (ctx, { leaseId }) => {
+    await ctx.db.patch(leaseId, {
       status: "extracting",
       statusMessage: "Reading your lease",
+      error: undefined,
       updatedAt: Date.now(),
     });
     await ctx.scheduler.runAfter(0, internal.analyze.analyzeLease, { leaseId });
@@ -63,8 +113,8 @@ export const attachFile = mutation({
 });
 
 /**
- * Demo shortcut: seed the built-in NYC sample lease (Maple Apartments / Sara Doe)
- * and run the full pipeline on it — no upload needed.
+ * Demo shortcut kept for the end-to-end test scripts: seed the sample lease
+ * and run the pipeline in one call.
  */
 export const startSample = mutation({
   args: { userId: v.optional(v.id("users")) },

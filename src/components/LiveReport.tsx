@@ -1,7 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import Report from "./Report";
-import VoiceNoteCard from "./VoiceNoteCard";
 import { buildReportData } from "../lib/reportData";
 
 export default function LiveReport({
@@ -46,7 +45,6 @@ export default function LiveReport({
         delivery,
       )}
       onRestart={onRestart}
-      extra={<VoiceNoteCard leaseId={leaseId} />}
     />
   );
 }

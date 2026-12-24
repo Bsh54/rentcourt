@@ -32,6 +32,8 @@ export default defineSchema({
     ),
     statusMessage: v.optional(v.string()),
     rawText: v.optional(v.string()),
+    /** What the tenant told us in their own words (voice note, transcribed). Feeds the judge and letter. */
+    tenantStatement: v.optional(v.string()),
     pageCount: v.optional(v.number()),
     clausesChecked: v.optional(v.number()),
     totalRecoverableCents: v.optional(v.number()),

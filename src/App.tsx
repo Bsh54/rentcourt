@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Landing from "./components/Landing";
+import Intake from "./components/Intake";
 import Analyzing from "./components/Analyzing";
 import Report from "./components/Report";
 import LiveAnalyzing from "./components/LiveAnalyzing";
@@ -11,7 +12,7 @@ import { convexClient } from "./lib/convexClient";
 import { staticReportData } from "./lib/reportData";
 import { api } from "../convex/_generated/api";
 
-type Screen = "landing" | "analyzing" | "report";
+type Screen = "landing" | "intake" | "analyzing" | "report";
 
 type AuthUser = {
   userId: string;
@@ -121,7 +122,7 @@ export default function App() {
     setAuthError(null);
   };
 
-  /** "See a sample report" → seed the NYC sample lease in Convex and run the real pipeline. */
+  /** "See a sample report" → seed the NYC sample lease, then go to the voice-note intake. */
   const startSample = async () => {
     if (!convexClient) {
       setLeaseId(null);
@@ -130,13 +131,13 @@ export default function App() {
     }
     try {
       const id: any = await convexClient.mutation(
-        api.leases.startSample,
+        api.leases.createSample,
         user ? { userId: user.userId as any } : {},
       );
       setLeaseId(id);
-      setScreen("analyzing");
+      setScreen("intake");
     } catch (err) {
-      console.error("startSample failed", err);
+      console.error("createSample failed", err);
       setLeaseId(null);
       setScreen("analyzing");
     }
@@ -174,7 +175,7 @@ export default function App() {
         fileId: storageId,
       });
       setLeaseId(id);
-      setScreen("analyzing");
+      setScreen("intake");
     } catch (err) {
       console.error("upload failed", err);
       setLeaseId(null);
@@ -209,6 +210,10 @@ export default function App() {
       )}
 
       {screen === "landing" && <Landing onStart={startUpload} onSample={startSample} />}
+
+      {screen === "intake" && convexClient && leaseId && (
+        <Intake leaseId={leaseId} onStart={() => setScreen("analyzing")} />
+      )}
 
       {screen === "analyzing" &&
         (convexClient && leaseId ? (
