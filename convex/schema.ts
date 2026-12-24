@@ -69,6 +69,8 @@ export default defineSchema({
     active: v.boolean(),
     rawMarkdown: v.optional(v.string()),
     fetchedAt: v.optional(v.number()),
+    /** Where the live text came from: "firecrawl" | "direct" (our own .gov scrape) | "seed". */
+    source: v.optional(v.string()),
   })
     .index("by_city_active", ["city", "active"])
     .index("by_key", ["key"]),

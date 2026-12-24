@@ -55,6 +55,7 @@ export const upsert = mutation({
     rawMarkdown: v.optional(v.string()),
     fetchedAt: v.optional(v.number()),
     requirement: v.optional(v.string()),
+    source: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
@@ -65,6 +66,7 @@ export const upsert = mutation({
     await ctx.db.patch(existing._id, {
       rawMarkdown: args.rawMarkdown,
       fetchedAt: args.fetchedAt,
+      ...(args.source ? { source: args.source } : {}),
       ...(args.requirement ? { requirement: args.requirement } : {}),
     });
     return existing._id;
