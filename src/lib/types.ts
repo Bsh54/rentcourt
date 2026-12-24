@@ -38,6 +38,21 @@ export interface VoiceNoteView {
   error?: string;
 }
 
+export interface HpdCheckView {
+  status: string; // pending | ok | not_configured | error
+  summary?: string;
+  error?: string;
+}
+
+export interface LetterDeliveryView {
+  status: string; // pending | not_configured | connect_required | drafted | error
+  draftUrl?: string;
+  connectUrl?: string;
+  recipient?: string;
+  message?: string;
+  error?: string;
+}
+
 export interface ReportData {
   filename: string;
   tenantName: string;
@@ -52,6 +67,8 @@ export interface ReportData {
   video: { status: string; url?: string; script?: string };
   live: boolean;
   landlordCheck?: LandlordCheckView | null;
+  hpdCheck?: HpdCheckView | null;
   memory?: MemoryView | null;
   voiceNotes?: VoiceNoteView[];
+  delivery?: LetterDeliveryView | null;
 }

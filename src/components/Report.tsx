@@ -1,5 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { FindingView, LandlordCheckView, MemoryView, ReportData } from '../lib/types'
+import type {
+  FindingView,
+  HpdCheckView,
+  LandlordCheckView,
+  LetterDeliveryView,
+  MemoryView,
+  ReportData,
+} from '../lib/types'
 import { Icon } from './Icon'
 
 interface ReportProps {
@@ -116,7 +123,7 @@ function VideoCard({ data }: { data: ReportData }) {
           <Icon name="film" className="h-4 w-4" />
           Your 30-second summary
         </span>
-        <span className="font-retro text-[17px] uppercase tracking-wide">Hedra · avatar video</span>
+        <span className="font-retro text-[17px] uppercase tracking-wide">RentCourt · narrated recap</span>
       </div>
 
       <div className="scanlines relative flex aspect-video flex-col items-center justify-center bg-retro-black px-6 text-center">
@@ -152,7 +159,6 @@ function VideoCard({ data }: { data: ReportData }) {
       {playing && (
         <div className="border-t-[3px] border-retro-black bg-retro-white px-4 py-2 font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
           narration · caption {cap + 1}/{captions.length}
-          {data.video.status === 'ready' && data.video.url ? ' · hedra render ready' : ''}
         </div>
       )}
     </div>
@@ -209,6 +215,79 @@ function LetterCard({ data }: { data: ReportData }) {
           Download .txt
         </button>
       </div>
+
+      <DeliveryRow delivery={data.delivery} />
+    </div>
+  )
+}
+
+/* ---------------- Composio Gmail delivery ---------------- */
+
+function DeliveryRow({ delivery }: { delivery?: LetterDeliveryView | null }) {
+  if (!delivery) return null
+  const status = delivery.status
+
+  const base =
+    'flex flex-wrap items-center gap-2 border-t-[3px] border-retro-black bg-retro-white px-4 py-2.5'
+
+  if (status === 'drafted') {
+    return (
+      <div className={base}>
+        <span className="inline-flex items-center gap-1 border-2 border-retro-black bg-retro-green px-2 py-0.5 font-pixel text-[9px] uppercase text-retro-white">
+          <Icon name="check" className="h-3 w-3" />
+          in your Gmail drafts
+        </span>
+        <span className="font-retro text-[17px] tracking-wide text-retro-black/70">
+          Composio · review the recipient and hit send
+        </span>
+        {delivery.draftUrl && (
+          <a
+            href={delivery.draftUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-auto inline-flex items-center gap-1.5 border-2 border-retro-black bg-retro-yellow px-2.5 py-1 font-pixel text-[10px] uppercase text-retro-black shadow-pixel-small transition-transform hover:-translate-y-0.5"
+          >
+            Open Gmail ↗
+          </a>
+        )}
+      </div>
+    )
+  }
+
+  if (status === 'connect_required') {
+    return (
+      <div className={base}>
+        <span className="inline-flex items-center gap-1 border-2 border-retro-black bg-retro-white px-2 py-0.5 font-pixel text-[9px] uppercase text-retro-black">
+          <Icon name="mail" className="h-3 w-3" />
+          connect gmail
+        </span>
+        <span className="font-retro text-[17px] tracking-wide text-retro-black/70">
+          {delivery.message ?? 'Connect Gmail once to drop this into your drafts.'}
+        </span>
+        {delivery.connectUrl && (
+          <a
+            href={delivery.connectUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-auto inline-flex items-center gap-1.5 border-2 border-retro-black bg-retro-yellow px-2.5 py-1 font-pixel text-[10px] uppercase text-retro-black shadow-pixel-small transition-transform hover:-translate-y-0.5"
+          >
+            Connect Gmail ↗
+          </a>
+        )}
+      </div>
+    )
+  }
+
+  // pending / not_configured / error → one quiet info line
+  return (
+    <div className={base}>
+      <span className="inline-flex items-center gap-1 border-2 border-retro-black bg-retro-white px-2 py-0.5 font-pixel text-[9px] uppercase text-retro-black">
+        <Icon name={status === 'error' ? 'x-plain' : 'clock'} className="h-3 w-3" />
+        {status === 'error' ? 'delivery error' : 'gmail delivery'}
+      </span>
+      <span className="font-retro text-[17px] tracking-wide text-retro-black/65">
+        {delivery.error ?? delivery.message ?? 'Composio · Gmail delivery'}
+      </span>
     </div>
   )
 }
@@ -270,6 +349,64 @@ function LandlordCheckCard({
         ) : (
           <p className="font-retro text-[18px] leading-snug text-retro-black/60">
             Looking up the landlord record…
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Anchor Browser HPD card ---------------- */
+
+function HpdCheckCard({ check }: { check?: HpdCheckView | null }) {
+  const status = check?.status ?? 'pending'
+  const badge =
+    status === 'ok'
+      ? { icon: 'check' as const, label: 'HPD checked', cls: 'bg-retro-green text-retro-white' }
+      : status === 'error'
+        ? { icon: 'x-plain' as const, label: 'lookup error', cls: 'bg-retro-red text-retro-white' }
+        : status === 'not_configured'
+          ? { icon: 'key' as const, label: 'key pending', cls: 'bg-retro-white text-retro-black' }
+          : { icon: 'clock' as const, label: 'pending', cls: 'bg-retro-white text-retro-black' }
+
+  return (
+    <div className="comic-panel overflow-hidden">
+      <div className="flex items-center justify-between border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
+        <span className="inline-flex items-center gap-1.5 font-pixel text-[12px] uppercase">
+          <Icon name="building" className="h-4 w-4" />
+          HPD violations
+        </span>
+        <span className="font-retro text-[17px] uppercase tracking-wide">Anchor Browser</span>
+      </div>
+
+      <div className="bg-retro-white px-4 py-3">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1 border-2 border-retro-black px-2 py-0.5 font-pixel text-[9px] uppercase ${badge.cls}`}
+          >
+            <Icon name={badge.icon} className="h-3 w-3" />
+            {badge.label}
+          </span>
+          <span className="font-retro text-[17px] uppercase tracking-wide text-retro-black/60">
+            NYC HPD Online
+          </span>
+        </div>
+
+        {status === 'ok' && check?.summary ? (
+          <p className="max-h-40 overflow-auto whitespace-pre-wrap font-retro text-[18px] leading-snug text-retro-black/90">
+            {check.summary}
+          </p>
+        ) : status === 'error' ? (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/70">
+            {check?.error ?? 'HPD lookup failed'}
+          </p>
+        ) : status === 'not_configured' ? (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/70">
+            {check?.summary ?? 'Anchor Browser not connected yet.'}
+          </p>
+        ) : (
+          <p className="font-retro text-[18px] leading-snug text-retro-black/60">
+            Driving a browser through the HPD portal…
           </p>
         )}
       </div>
@@ -414,6 +551,7 @@ export default function Report({ data, onRestart, extra }: ReportProps) {
         {data.live && (
           <div className="mb-8 grid gap-5 md:grid-cols-2">
             <LandlordCheckCard check={data.landlordCheck} landlordName={data.landlordName} />
+            <HpdCheckCard check={data.hpdCheck} />
             <MemoryCard memory={data.memory} buildingName={data.buildingName} />
           </div>
         )}

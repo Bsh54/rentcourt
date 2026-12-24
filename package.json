@@ -10,9 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@composio/core": "^0.36.0",
     "@mastra/core": "^1.91.0",
     "@mendable/firecrawl-js": "^4.61.0",
-    "@photon-ai/convex": "^0.3.1",
     "@sentry/node": "^11.29.0",
     "@workos-inc/node": "^12.6.0",
     "assemblyai": "^4.45.0",

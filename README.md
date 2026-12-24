@@ -2,7 +2,7 @@
 
 Lease review for New York renters. Upload a lease PDF, RentCourt reads every clause against New
 York tenant law, cites the statute each clause breaks, prices the violation, writes the demand
-letter to send, records a 30-second avatar summary and follows up on iMessage.
+letter to send as a Gmail draft, narrates a 30-second recap and checks the landlord's record.
 
 Built for **Build Break** (Convex, Dec 14 – Jan 15, 2027; weekly entries close Sunday 11:59 PM PT, final deadline Fri Jan 15, 2027, 5:00 PM PT).
 
@@ -18,7 +18,7 @@ Built for **Build Break** (Convex, Dec 14 – Jan 15, 2027; weekly entries close
 ```
 Lease PDF ──▶ Firecrawl (live NY statutes) ──▶ clause extraction
          ──▶ 29-rule judge + Mastra/RodiumAI ──▶ findings, citations, dollars
-         ──▶ demand letter ──▶ Hedra avatar video ──▶ Supermemory profile ──▶ iMessage
+         ──▶ demand letter ──▶ Composio Gmail draft ──▶ Anchor HPD check ──▶ Supermemory profile
 ```
 
 Every finding carries:
@@ -58,7 +58,7 @@ the cap and the 5-day grace period).
 | --- | --- | --- |
 | Landing | `src/components/Landing.tsx` | hero, how it works, live sample report, features, audience, FAQ, CTA |
 | Analyzing | `src/components/Analyzing.tsx` | live pipeline progress, streamed from Convex `leases.get` + `events` |
-| Report | `src/components/Report.tsx` | verdict panel, finding cards with citations, OK clauses, demand letter, avatar video, landlord check, tenant memory, voice note recorder |
+| Report | `src/components/Report.tsx` | verdict panel, finding cards with citations, OK clauses, demand letter + Gmail draft, narrated recap, landlord check, HPD violations, tenant memory, voice note recorder |
 
 Reads are Convex realtime subscriptions: the report fills itself while the pipeline runs.
 
@@ -69,17 +69,18 @@ Reads are Convex realtime subscriptions: the report fills itself while the pipel
 ```
 convex/
   schema.ts          users · leases · clauses · rules · findings · letters · profiles · videos · events
-  analyze.ts         pipeline action: PDF → text → clauses → judge → letter → video / profile / Treg
+  analyze.ts         pipeline action: PDF → text → clauses → judge → letter → recap / Composio / Treg / Anchor / profile
   judge.ts           deterministic NY rule engine (29 rules, multi-finding) + clause splitter + letter
   rulesData.ts       29 cited rules (GOL, RPL, RPAPL, Exec. Law, NYC Admin Code)
   mastraAgents.ts    Mastra agents: clauseExtractor · clauseJudge · letterWriter (RodiumAI)
   firecrawlLaw.ts    refresh of 15 live statute pages shared by the 29 rules
-  hedra.ts           Hedra v3 avatar video: Rodium TTS → /files upload → hedra-avatar job → poll
+  composio.ts        Composio: demand letter → draft in the tenant's own Gmail (Mode A)
+  letterDeliveries.ts delivery status per lease (connect / drafted / error)
+  anchor.ts          Anchor Browser: drives the NYC HPD portal for the landlord's violations
+  hpdChecks.ts       HPD violation record per lease
   supermemory.ts     tenant memory + profile
   assemblyai.ts      voice-note transcription
   treg.ts            landlord footprint lookup via Treg MCP
-  photon.ts          iMessage bot (Convex component)
-  http.ts / agent.ts Photon webhook route + reply handler
   workos.ts          AuthKit sign-in: authorize URL + code exchange
   users.ts           WorkOS identity → users table (leases attach by userId)
   sentry.ts          error reporting
@@ -97,7 +98,7 @@ scripts/
 ```
 
 Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`, `events`,
-`profiles`, `landlordChecks`, `memories`, `voiceNotes`, `users`, `workos`, `stack`.
+`profiles`, `landlordChecks`, `hpdChecks`, `letterDeliveries`, `memories`, `voiceNotes`, `users`, `workos`, `stack`.
 
 ---
 
@@ -106,15 +107,15 @@ Convex functions: `leases`, `clauses`, `findings`, `rules`, `letters`, `videos`,
 | Partner | Where | Role | State |
 | --- | --- | --- | --- |
 | Convex | `convex/` | reactive DB, file storage, actions, realtime report | live |
-| RodiumAI | `mastraAgents.ts`, `hedra.ts` | LLM gateway for Mastra (`zai/glm-4.7-flash`) and TTS | live |
+| RodiumAI | `mastraAgents.ts` | LLM gateway for Mastra (`zai/glm-4.7-flash`) | live |
 | Mastra | `mastraAgents.ts` | `clauseExtractor` · `clauseJudge` · `letterWriter` agents | live |
 | Firecrawl | `firecrawlLaw.ts` | live scraping of the statute pages (15 sources) | live (credits at 0, seeded rules fallback) |
-| Hedra | `hedra.ts` | avatar recap video (v3 API) | key + uploads + job OK, wallet top-up pending |
+| Composio | `composio.ts`, `letterDeliveries.ts` | demand letter → draft in the tenant's own Gmail (Mode A) | fail-soft, needs `COMPOSIO_API_KEY` + Gmail auth config |
+| Anchor Browser | `anchor.ts`, `hpdChecks.ts` | drives the NYC HPD portal for the landlord's open violations | fail-soft, needs `ANCHOR_API_KEY` |
 | Supermemory | `supermemory.ts` | tenant memory and landlord history | live |
 | AssemblyAI | `assemblyai.ts` | voice-note transcription | live |
 | Treg | `treg.ts` | landlord footprint (MCP, `treg.web.search:free`) | live |
 | WorkOS | `workos.ts`, `users.ts` | AuthKit sign-in, leases linked to `userId` | live |
-| Photon | `photon.ts`, `http.ts`, `agent.ts` | iMessage channel | webhook set, phone verification pending |
 | Sentry | `sentry.ts` | pipeline error reporting | DSN set |
 | Revyl | `verify.config.ts`, `verify/example.mts` | golden-path web check (landing → sample report → $5,415 → letter) | configured, run needs Revyl login / `REVYL_API_KEY` |
 | Entire | `.entire/settings.json` | session logging | declared |
@@ -144,21 +145,24 @@ npx wrangler pages deploy dist --project-name rentcourt --branch main
 
 ```
 RODIUM_API_KEY        RODIUM_BASE_URL     AI_MODEL            AI_MODEL_LETTER
-FIRECRAWL_API_KEY     HEDRA_API_KEY       SUPERMEMORY_API_KEY ASSEMBLYAI_API_KEY
-TREG_TOKEN            WORKOS_API_KEY      WORKOS_CLIENT_ID    SENTRY_DSN
-PHOTON_API_KEY        PHOTON_PROJECT_ID   PHOTON_WEBHOOK_SECRET PHOTON_WEBHOOK_URL
+FIRECRAWL_API_KEY     SUPERMEMORY_API_KEY ASSEMBLYAI_API_KEY  SENTRY_DSN
+TREG_TOKEN            WORKOS_API_KEY      WORKOS_CLIENT_ID
+COMPOSIO_API_KEY      COMPOSIO_GMAIL_AUTH_CONFIG_ID           ANCHOR_API_KEY
 ```
 
 Set with `npx convex env set NAME value`. The front-end only needs `VITE_CONVEX_URL` in `.env.local`.
 
-Every partner fails soft: without a key, the deterministic rule engine, template letter and caption
-player still complete the demo.
+Every partner fails soft: without a key, the deterministic rule engine, template letter and narrated
+recap still complete the demo. Composio needs `COMPOSIO_API_KEY` plus a Gmail auth config id; Anchor
+needs `ANCHOR_API_KEY`; both show a "connect / add key" state until then.
 
 ---
 
 ## 8. Testing
 
-- Sample pipeline: 18 clauses → 7 findings → **$5,415 recoverable** → demand letter → video job, ~25–35 s.
+- Sample pipeline: 18 clauses → 7 findings → **$5,415 recoverable** → demand letter → narrated recap, ~30–60 s.
+- Composio: once Gmail is linked, the demand letter is created as a draft in the tenant's own mailbox (Mode A).
+- Anchor Browser: drives the NYC HPD portal for the landlord's open violation record.
 - Real PDF upload: `leases.create` → `generateUploadUrl` → upload → `attachFile` → same 7 findings
   (pdf-parse runs in the Convex Node runtime).
 - Firecrawl: all 29 rules get `rawMarkdown` + `fetchedAt` from their source page when credits are available; otherwise the seeded rules are used.

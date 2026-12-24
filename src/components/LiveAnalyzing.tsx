@@ -51,10 +51,10 @@ export default function LiveAnalyzing({
       : "comparing clauses to NY rules…",
     letter ? "demand-letter ready to send" : "waiting for findings…",
     video?.status === "ready"
-      ? "avatar video ready"
+      ? "narrated recap ready"
       : video?.status === "processing"
-        ? "Hedra is rendering · 30s summary"
-        : "Hedra avatar · 30s summary",
+        ? "preparing your recap · 30s summary"
+        : "narrated recap · 30s summary",
   ];
 
   const steps: PipelineStep[] = LABELS.map((label, i) => ({

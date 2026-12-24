@@ -41,8 +41,10 @@ export function staticReportData(): ReportData {
     video: { status: "pending" },
     live: false,
     landlordCheck: null,
+    hpdCheck: null,
     memory: null,
     voiceNotes: [],
+    delivery: null,
   };
 }
 
@@ -56,6 +58,8 @@ export function buildReportData(
   check?: any,
   memory?: any,
   voiceNotes?: any[],
+  hpdCheck?: any,
+  delivery?: any,
 ): ReportData {
   const flagged = new Set(findings.map((f) => f.clauseNumber));
   const okClauses = clauses
@@ -117,5 +121,22 @@ export function buildReportData(
       transcript: n.transcript,
       error: n.error,
     })),
+    hpdCheck: hpdCheck
+      ? {
+          status: hpdCheck.status,
+          summary: hpdCheck.summary,
+          error: hpdCheck.error,
+        }
+      : null,
+    delivery: delivery
+      ? {
+          status: delivery.status,
+          draftUrl: delivery.draftUrl,
+          connectUrl: delivery.connectUrl,
+          recipient: delivery.recipient,
+          message: delivery.message,
+          error: delivery.error,
+        }
+      : null,
   };
 }

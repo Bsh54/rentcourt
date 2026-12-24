@@ -2,33 +2,32 @@
 
 - **Project:** RentCourt
 - **Event:** Build Break
-- **What it does:** Upload a New York lease PDF, and RentCourt reads every clause against 29 New York tenant-law rules, cites the statute, prices each violation, writes the demand letter to send, records a 30-second avatar summary and follows up on iMessage.
+- **What it does:** Upload a New York lease PDF, and RentCourt reads every clause against 29 New York tenant-law rules, cites the statute, prices each violation, writes the demand letter as a Gmail draft, narrates a 30-second recap and checks the landlord's NYC HPD violation record.
 - **Live app:** https://rentcourt.pages.dev
 - **Repo:** https://github.com/Bsh54/rentcourt
 - **Frontend:** Other
 - **Convex deployment:** https://expert-marten-823.convex.cloud
-- **Components:** @photon-ai/convex
-- **Partner stack:** convex, workos, firecrawl, treg, photon, mastra, assemblyai, revyl, supermemory, entire, sentry, hedra
-- **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, scheduled functions, file storage, realtime queries
+- **Partner stack:** convex, workos, firecrawl, treg, composio, anchor, mastra, assemblyai, revyl, supermemory, entire, sentry
+- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, file storage, realtime queries
 - **Auth:** WorkOS
 - **AI models:** zai/glm-4.7-flash
 - **Started:** 2026-12-22T22:35:39Z
-- **Last updated:** 2026-12-23T06:43:27Z
+- **Last updated:** 2026-12-24T13:22:00Z
 
 ## Partner evidence
 
-- **Convex:** schema, indexes, queries, mutations, actions, HTTP actions, scheduled functions, file storage, realtime report (`convex/schema.ts`, `convex/analyze.ts`, `convex/http.ts`, `convex/leases.ts`, `src/components/LiveReport.tsx`)
+- **Convex:** schema, indexes, queries, mutations, actions, scheduled functions, file storage, realtime report (`convex/schema.ts`, `convex/analyze.ts`, `convex/leases.ts`, `src/components/LiveReport.tsx`)
 - **WorkOS:** AuthKit sign-in in the header, code exchange, leases linked to `userId` (`convex/workos.ts`, `convex/users.ts`, `src/App.tsx`, `src/components/Header.tsx`)
 - **Firecrawl:** scrapes 15 live nysenate.gov and NYC Housing Maintenance Code pages into the 29-rule rulebook (`convex/firecrawlLaw.ts`)
 - **Treg:** landlord footprint lookup through the Treg MCP server (`convex/treg.ts`, `.mcp.json`)
-- **Photon:** iMessage bot via the `@photon-ai/convex` component, webhook route and turn handler (`convex/photon.ts`, `convex/http.ts`, `convex/agent.ts`, `convex/convex.config.ts`)
+- **Composio:** the demand letter is created as a draft in the tenant's own Gmail (Mode A, `GMAIL_CREATE_EMAIL_DRAFT`), with a hosted OAuth connect link (`convex/composio.ts`, `convex/letterDeliveries.ts`)
+- **Anchor Browser:** an AI browser agent drives the NYC HPD Online portal for the landlord's open violation record (`convex/anchor.ts`, `convex/hpdChecks.ts`)
 - **Mastra:** clause extraction, clause judging and demand-letter agents (`convex/mastraAgents.ts`)
 - **AssemblyAI:** voice-note transcription (`convex/assemblyai.ts`)
 - **Revyl:** build tooling, official `@revyl/verify` web config and golden-path script (`verify.config.ts`, `verify/example.mts`)
 - **Supermemory:** tenant memory and landlord history (`convex/supermemory.ts`)
 - **Entire:** build tooling, session logging (`.entire/settings.json`)
 - **Sentry:** pipeline error capture with lease context (`convex/sentry.ts`)
-- **Hedra:** avatar recap video through the Hedra v3 files and jobs API (`convex/hedra.ts`)
 
 ## Log
 
@@ -64,11 +63,14 @@ WorkOS AuthKit wired end-to-end: `Sign in` button in the header, hosted AuthKit,
 
 Verified the remaining partner paths: added `sentry.testEvent` and received one Sentry event (event id `880de76746b644db9a7563c88b862257`); ran an AssemblyAI voice note end to end (spoken WAV → transcript stored in `voiceNotes`); replaced the hand-written verify config with the official `@revyl/verify` web config and `verify/example.mts` golden-path script.
 
+### 2026-12-24
+
+Swapped the two output-only partners we could not reach (Hedra avatar video, Photon iMessage) for two partners on the critical path. Composio now turns the finished demand letter into a draft in the tenant's own Gmail (Mode A: `GMAIL_CREATE_EMAIL_DRAFT`, hosted OAuth connect link, so a legal demand never leaves without the tenant's review and goes out from their own address). Anchor Browser drives the NYC HPD Online portal for the landlord's open violation record, next to the Treg web footprint. The 30-second recap is now a native captioned player (no external render). Removed `hedra.ts`, `photon.ts`, `http.ts`, `agent.ts`, `convex.config.ts`; added `composio.ts`, `letterDeliveries.ts`, `anchor.ts`, `hpdChecks.ts`. Both new partners are fail-soft and deployed; build green, sample pipeline 18 clauses → 7 findings → $5,415 → letter → recap.
+
 ## Notes
 
 - Firecrawl, RodiumAI, Supermemory, AssemblyAI, Treg and WorkOS are verified live end-to-end.
-- Hedra accepts uploads and job submission; the API wallet is at $0.00, so submit returns `402 INSUFFICIENT_BALANCE` (a run costs $0.73 at 540p). The report falls back to the captioned script until the wallet is topped up.
-- Photon is wired as the real `@photon-ai/convex` component (config, webhook, turn handler); the phone number still needs to be connected in the Photon dashboard to receive real texts.
+- Composio and Anchor Browser are wired fail-soft and deployed; they show a "connect / add key" state until `COMPOSIO_API_KEY` (+ a Gmail auth config id) and `ANCHOR_API_KEY` are set on the deployment.
 - Firecrawl credits are currently at 0, so the live statute refresh falls back to the 29 seeded rules until the account is topped up.
 - The Revyl check is the official `@revyl/verify` setup (web target, `verify/example.mts`); running it needs a Revyl login or `REVYL_API_KEY`.
 - The sample lease is a realistic NYC lease written for the demo (Maple Apartments, Sara Doe); the same pipeline runs on any uploaded PDF.

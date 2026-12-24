@@ -160,6 +160,52 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_lease", ["leaseId"]),
 
+  /**
+   * Anchor Browser — the landlord's NYC HPD violation record, pulled by an AI
+   * browser agent that actually visits the public HPD portal. One row per lease,
+   * shown next to the Treg web footprint on the Report's landlord card.
+   */
+  hpdChecks: defineTable({
+    leaseId: v.id("leases"),
+    provider: v.string(), // "anchor-browser"
+    status: v.union(
+      v.literal("pending"),
+      v.literal("ok"),
+      v.literal("not_configured"),
+      v.literal("error"),
+    ),
+    summary: v.optional(v.string()),
+    raw: v.optional(v.string()),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_lease", ["leaseId"]),
+
+  /**
+   * Composio Gmail delivery — one row per lease. The demand letter is prepared
+   * as a DRAFT in the tenant's own Gmail (Mode A: the tenant reviews and sends
+   * it themselves, so a legal demand never leaves without a human in the loop).
+   */
+  letterDeliveries: defineTable({
+    leaseId: v.id("leases"),
+    provider: v.string(), // "composio-gmail"
+    status: v.union(
+      v.literal("pending"),
+      v.literal("not_configured"),
+      v.literal("connect_required"),
+      v.literal("drafted"),
+      v.literal("error"),
+    ),
+    draftId: v.optional(v.string()),
+    draftUrl: v.optional(v.string()),
+    recipient: v.optional(v.string()),
+    connectUrl: v.optional(v.string()),
+    message: v.optional(v.string()),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_lease", ["leaseId"]),
+
   /** AssemblyAI voice notes a tenant records on a lease. */
   voiceNotes: defineTable({
     leaseId: v.id("leases"),

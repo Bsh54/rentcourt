@@ -4,8 +4,6 @@ const STACK = [
   'Convex',
   'Firecrawl',
   'Mastra',
-  'Hedra',
-  'Photon',
   'Supermemory',
   'AssemblyAI',
   'WorkOS',

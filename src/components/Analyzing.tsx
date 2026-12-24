@@ -41,7 +41,7 @@ const PIPELINE = [
   },
   {
     label: 'Rendering your video',
-    detail: 'Hedra avatar · 30s summary',
+    detail: 'narrated recap · 30s summary',
   },
 ]
 

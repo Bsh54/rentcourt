@@ -225,7 +225,7 @@ export const analyzeLease = internalAction({
         detail: "Demand letter written",
       });
 
-      /* ---------- 6. Hedra recap video + Supermemory profile (background) ---------- */
+      /* ---------- 6. recap script + delivery + landlord check + memory (background) ---------- */
       const firstName = meta.tenantName.split(" ")[0];
       const script = [
         `Hi ${firstName}. I just read your lease for ${meta.buildingName}.`,
@@ -234,16 +234,29 @@ export const analyzeLease = internalAction({
         `That is $${Math.round(totalRecoverable / 100).toLocaleString("en-US")} on the table. Your letter is ready to send.`,
       ].join(" ");
 
-      await ctx.scheduler.runAfter(0, api.hedra.renderRecap, {
+      // The 30-second recap is a native captioned player (see Report's VideoCard):
+      // store the script so the report can narrate it with no external render step.
+      await ctx.runMutation(api.videos.save, {
         leaseId,
+        status: "ready",
         script,
       });
+
+      // Composio drops the demand letter into the tenant's Gmail drafts (Mode A).
+      await ctx.scheduler.runAfter(0, api.composio.prepareLetterDraft, { leaseId });
       await ctx.scheduler.runAfter(0, api.supermemory.saveLeaseMemory, {
         leaseId,
       });
       await ctx.scheduler.runAfter(0, api.treg.lookupLandlord, {
         leaseId,
         name: meta.landlordName,
+      });
+      // Anchor Browser drives a real browser to the NYC HPD portal for the
+      // landlord's open violation record.
+      await ctx.scheduler.runAfter(0, api.anchor.lookupViolations, {
+        leaseId,
+        landlord: meta.landlordName,
+        building: meta.buildingName,
       });
 
       /* ---------- 7. done ---------- */

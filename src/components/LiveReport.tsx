@@ -18,8 +18,10 @@ export default function LiveReport({
   const letter = useQuery(api.letters.getByLease, args);
   const video = useQuery(api.videos.getByLease, args);
   const landlordCheck = useQuery(api.landlordChecks.getByLease, args);
+  const hpdCheck = useQuery(api.hpdChecks.getByLease, args);
   const memory = useQuery(api.memories.getByLease, args);
   const voiceNotes = useQuery(api.voiceNotes.listByLease, args);
+  const delivery = useQuery(api.letterDeliveries.getByLease, args);
 
   if (!lease || !findings || !clauses) {
     return (
@@ -42,6 +44,8 @@ export default function LiveReport({
         landlordCheck,
         memory,
         voiceNotes ?? [],
+        hpdCheck,
+        delivery,
       )}
       onRestart={onRestart}
       extra={<VoiceNoteCard leaseId={leaseId} />}
