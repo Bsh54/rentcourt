@@ -6,12 +6,10 @@ import {
   formatMoney,
 } from '../data/sample'
 import { Icon, type IconName } from './Icon'
-import Examples from './Examples'
 
 interface LandingProps {
   onStart: () => void
   onSample: () => void
-  onUseExample?: (file: string, title: string) => void
 }
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
@@ -88,7 +86,7 @@ const FAQ = [
   },
 ]
 
-export default function Landing({ onStart, onSample, onUseExample }: LandingProps) {
+export default function Landing({ onStart, onSample }: LandingProps) {
   return (
     <main>
       {/* ============ HERO ============ */}
@@ -229,9 +227,6 @@ export default function Landing({ onStart, onSample, onUseExample }: LandingProp
           </div>
         </div>
       </section>
-
-      {/* ============ REAL LEASE EXAMPLES ============ */}
-      <Examples onUse={onUseExample} />
 
       {/* ============ FEATURES ============ */}
       <section id="features" className="scroll-mt-20 px-4 py-16 md:px-8 md:py-20">

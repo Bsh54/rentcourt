@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Landing from "./components/Landing";
+import Examples from "./components/Examples";
 import Intake from "./components/Intake";
 import Analyzing from "./components/Analyzing";
 import Report from "./components/Report";
@@ -12,7 +13,7 @@ import { convexClient } from "./lib/convexClient";
 import { staticReportData } from "./lib/reportData";
 import { api } from "../convex/_generated/api";
 
-type Screen = "landing" | "intake" | "analyzing" | "report";
+type Screen = "landing" | "examples" | "intake" | "analyzing" | "report";
 
 type AuthUser = {
   userId: string;
@@ -240,7 +241,15 @@ export default function App() {
       )}
 
       {screen === "landing" && (
-        <Landing onStart={startUpload} onSample={startSample} onUseExample={startExample} />
+        <Landing onStart={startUpload} onSample={() => setScreen("examples")} />
+      )}
+
+      {screen === "examples" && (
+        <Examples
+          onUse={startExample}
+          onSample={startSample}
+          onHome={() => setScreen("landing")}
+        />
       )}
 
       {screen === "intake" && convexClient && leaseId && (
