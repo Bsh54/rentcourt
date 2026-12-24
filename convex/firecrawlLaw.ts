@@ -8,12 +8,15 @@
  * own `rules` table so the rulebook is never older than the last refresh and
  * every citation links to the page it came from.
  *
- * Two ways to get that text, tried in order per source:
+ * Ways to get that text, tried in order per source:
  *   1. Firecrawl (clean markdown) when a key with credits is available.
- *   2. A direct fetch of the .gov page ourselves (browser headers for HTML,
- *      pdf-parse for the PDF). This is OUR base: it does not depend on any
- *      third-party credit, so the live law keeps refreshing even when
- *      Firecrawl is at 0.
+ *   2. For NY State statutes (nysenate.gov), the official NY Senate
+ *      OpenLegislation API (JSON, free key, no bot challenge) — nysenate's web
+ *      pages block scrapers, the API does not.
+ *   3. A direct fetch of the .gov page ourselves (browser headers for HTML,
+ *      pdf-parse for the NYC Housing Maintenance Code PDF).
+ * Steps 2 and 3 are OUR base: they do not depend on any third-party credit, so
+ * the live law keeps refreshing even when Firecrawl is at 0.
  *
  * 15 unique sources cover all 29 rules; each is fetched once and its text is
  * written to every rule that cites it, with `source` recording where it came
@@ -71,6 +74,32 @@ async function viaFirecrawl(apiKey: string | undefined, url: string): Promise<st
   }
 }
 
+/**
+ * NY Senate OpenLegislation API — the official source for NY State statute
+ * text. Parses the lawId + section from a nysenate.gov URL and returns the
+ * section text. Null when there is no key or the section is not found.
+ */
+async function viaOpenLegislation(url: string): Promise<string | null> {
+  const key = process.env.NYSENATE_API_KEY;
+  if (!key) return null;
+  const m = url.match(/legislation\/laws\/([A-Za-z]+)\/([^/?#]+)/);
+  if (!m) return null;
+  const lawId = m[1].toUpperCase();
+  const locationId = m[2];
+  try {
+    const res = await fetch(
+      `https://legislation.nysenate.gov/api/3/laws/${lawId}/${encodeURIComponent(locationId)}?key=${key}`,
+      { signal: AbortSignal.timeout(40_000) },
+    );
+    if (!res.ok) return null;
+    const json: any = await res.json();
+    const text: string = String(json?.result?.text ?? "").trim();
+    return text.length > 100 ? text : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Our own fetch of the .gov page: pdf-parse for a PDF, browser-header fetch for HTML. */
 async function viaDirect(url: string): Promise<string | null> {
   try {
@@ -107,14 +136,20 @@ export const refreshRules = action({
     }
 
     let fetched = 0;
-    let viaFc = 0;
-    let viaDir = 0;
+    const counts: Record<string, number> = { firecrawl: 0, openleg: 0, direct: 0 };
     const errors: string[] = [];
+    const isNysenate = (u: string) => /nysenate\.gov/i.test(u);
 
     for (const [url, rules] of byUrl) {
-      let text = await viaFirecrawl(apiKey, url);
-      let source: "firecrawl" | "direct" = "firecrawl";
+      let text: string | null = await viaFirecrawl(apiKey, url);
+      let source = "firecrawl";
 
+      // NY State statutes: official OpenLegislation API before any scrape.
+      if (!text && isNysenate(url)) {
+        text = await viaOpenLegislation(url);
+        source = "openleg";
+      }
+      // NYC PDF and anything else: fetch it ourselves.
       if (!text) {
         text = await viaDirect(url);
         source = "direct";
@@ -131,15 +166,14 @@ export const refreshRules = action({
           });
         }
         fetched++;
-        if (source === "firecrawl") viaFc++;
-        else viaDir++;
+        counts[source] = (counts[source] ?? 0) + 1;
       } else {
-        errors.push(`${url}: no text from firecrawl or direct fetch`);
+        errors.push(`${url}: no text from firecrawl, openleg or direct`);
       }
 
-      await sleep(1200); // be polite to the source
+      await sleep(600); // be polite to the source
     }
 
-    return { ok: fetched > 0, fetched, viaFirecrawl: viaFc, viaDirect: viaDir, errors };
+    return { ok: fetched > 0, fetched, counts, errors };
   },
 });
