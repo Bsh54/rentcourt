@@ -135,8 +135,9 @@ export default function App() {
         api.leases.createSample,
         user ? { userId: user.userId as any } : {},
       );
+      await convexClient.mutation(api.leases.beginAnalysis, { leaseId: id });
       setLeaseId(id);
-      setScreen("intake");
+      setScreen("analyzing");
     } catch (err) {
       console.error("createSample failed", err);
       setLeaseId(null);
@@ -167,8 +168,9 @@ export default function App() {
       });
       const { storageId } = await up.json();
       await convexClient.mutation(api.leases.attachFile, { leaseId: id, fileId: storageId });
+      await convexClient.mutation(api.leases.beginAnalysis, { leaseId: id });
       setLeaseId(id);
-      setScreen("intake");
+      setScreen("analyzing");
     } catch (err) {
       console.error("startExample failed", err);
     }
