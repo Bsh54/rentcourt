@@ -6,7 +6,6 @@ interface HeaderUser {
 interface HeaderProps {
   onHome: () => void
   onStart: () => void
-  onReport?: () => void
   showNav: boolean
   user?: HeaderUser | null
   onSignIn?: () => void
@@ -23,7 +22,6 @@ const NAV = [
 export default function Header({
   onHome,
   onStart,
-  onReport,
   showNav,
   user,
   onSignIn,
@@ -63,15 +61,6 @@ export default function Header({
         )}
 
         <div className="flex items-center gap-2">
-          {onReport && (
-            <button
-              onClick={onReport}
-              className="font-retro text-[18px] uppercase tracking-wider text-retro-black/70 hover:text-retro-black"
-            >
-              Sample report
-            </button>
-          )}
-
           {user ? (
             <>
               <span

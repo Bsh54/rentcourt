@@ -196,7 +196,6 @@ export default function App() {
         showNav={screen === "landing"}
         onHome={() => setScreen("landing")}
         onStart={startUpload}
-        onReport={screen === "landing" ? startSample : undefined}
         user={user}
         onSignIn={convexClient ? signIn : undefined}
         onSignOut={signOut}
