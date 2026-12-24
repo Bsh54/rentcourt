@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type {
   FindingView,
   HpdCheckView,
@@ -11,6 +12,8 @@ import { Icon } from './Icon'
 interface ReportProps {
   data: ReportData
   onRestart: () => void
+  /** Live-only: (re)create the Gmail draft via Composio, e.g. after connecting. */
+  onCreateDraft?: () => Promise<any> | void
 }
 
 const formatMoney = (cents: number) => '$' + Math.round(cents / 100).toLocaleString('en-US')
@@ -71,7 +74,13 @@ function FindingCard({ f, index }: { f: FindingView; index: number }) {
 
 /* ---------------- letter card ---------------- */
 
-function LetterCard({ data }: { data: ReportData }) {
+function LetterCard({
+  data,
+  onCreateDraft,
+}: {
+  data: ReportData
+  onCreateDraft?: () => Promise<any> | void
+}) {
   return (
     <div className="comic-panel overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-retro-black bg-retro-yellow px-4 py-2">
@@ -88,19 +97,43 @@ function LetterCard({ data }: { data: ReportData }) {
         {data.letter.body || 'Writing your letter…'}
       </pre>
 
-      <DeliveryRow delivery={data.delivery} />
+      <DeliveryRow delivery={data.delivery} onCreateDraft={onCreateDraft} />
     </div>
   )
 }
 
 /* ---------------- Composio Gmail delivery ---------------- */
 
-function DeliveryRow({ delivery }: { delivery?: LetterDeliveryView | null }) {
+function DeliveryRow({
+  delivery,
+  onCreateDraft,
+}: {
+  delivery?: LetterDeliveryView | null
+  onCreateDraft?: () => Promise<any> | void
+}) {
+  const [creating, setCreating] = useState(false)
   if (!delivery) return null
   const status = delivery.status
 
   const base =
     'flex flex-wrap items-center gap-2 border-t-[3px] border-retro-black bg-retro-white px-4 py-2.5'
+
+  const createBtn = onCreateDraft ? (
+    <button
+      onClick={async () => {
+        setCreating(true)
+        try {
+          await onCreateDraft()
+        } finally {
+          setCreating(false)
+        }
+      }}
+      disabled={creating}
+      className="ml-auto inline-flex items-center gap-1.5 border-2 border-retro-black bg-retro-white px-2.5 py-1 font-pixel text-[10px] uppercase text-retro-black shadow-pixel-small transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+    >
+      {creating ? 'Creating…' : "I've connected, create draft"}
+    </button>
+  ) : null
 
   if (status === 'drafted') {
     return (
@@ -136,16 +169,19 @@ function DeliveryRow({ delivery }: { delivery?: LetterDeliveryView | null }) {
         <span className="font-retro text-[17px] tracking-wide text-retro-black/70">
           {delivery.message ?? 'Connect Gmail once to drop this into your drafts.'}
         </span>
-        {delivery.connectUrl && (
-          <a
-            href={delivery.connectUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="ml-auto inline-flex items-center gap-1.5 border-2 border-retro-black bg-retro-yellow px-2.5 py-1 font-pixel text-[10px] uppercase text-retro-black shadow-pixel-small transition-transform hover:-translate-y-0.5"
-          >
-            Connect Gmail ↗
-          </a>
-        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {delivery.connectUrl && (
+            <a
+              href={delivery.connectUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 border-2 border-retro-black bg-retro-yellow px-2.5 py-1 font-pixel text-[10px] uppercase text-retro-black shadow-pixel-small transition-transform hover:-translate-y-0.5"
+            >
+              Connect Gmail ↗
+            </a>
+          )}
+          {createBtn}
+        </div>
       </div>
     )
   }
@@ -354,7 +390,7 @@ function MemoryCard({
 
 /* ---------------- report ---------------- */
 
-export default function Report({ data, onRestart }: ReportProps) {
+export default function Report({ data, onRestart, onCreateDraft }: ReportProps) {
   const reportedFindings = data.findings.filter((f) => f.engine === 'statement')
   const clauseFindings = data.findings.filter((f) => f.engine !== 'statement')
   return (
@@ -497,7 +533,7 @@ export default function Report({ data, onRestart }: ReportProps) {
 
         {/* demand letter */}
         <section className="mb-10">
-          <LetterCard data={data} />
+          <LetterCard data={data} onCreateDraft={onCreateDraft} />
         </section>
 
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">

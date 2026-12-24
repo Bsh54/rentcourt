@@ -1,4 +1,4 @@
-import { useQuery } from "convex/react";
+import { useAction, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import Report from "./Report";
 import { buildReportData } from "../lib/reportData";
@@ -20,6 +20,7 @@ export default function LiveReport({
   const memory = useQuery(api.memories.getByLease, args);
   const voiceNotes = useQuery(api.voiceNotes.listByLease, args);
   const delivery = useQuery(api.letterDeliveries.getByLease, args);
+  const createDraft = useAction(api.composio.prepareLetterDraft);
 
   if (!lease || !findings || !clauses) {
     return (
@@ -45,6 +46,7 @@ export default function LiveReport({
         delivery,
       )}
       onRestart={onRestart}
+      onCreateDraft={() => createDraft({ leaseId: leaseId as any })}
     />
   );
 }
