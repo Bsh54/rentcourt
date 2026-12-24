@@ -24,7 +24,12 @@ import {
   splitClauses,
   type FindingDraft,
 } from "./judge";
-import { mastraExtractClauses, mastraJudgeClause, mastraLetter } from "./mastraAgents";
+import {
+  mastraExtractClauses,
+  mastraJudgeClause,
+  mastraLetter,
+  mastraVerifyFinding,
+} from "./mastraAgents";
 import { NY_RULES } from "./rulesData";
 import { addBreadcrumb, captureError } from "./sentry";
 
@@ -168,6 +173,18 @@ export const analyzeLease = internalAction({
         }
 
         for (const finding of toAdd) {
+          // Precision gate on deterministic hits: the LLM confirms the clause
+          // really violates the cited rule, dropping false positives on real
+          // leases (flood disclosure read as "no children", etc.). LLM-authored
+          // findings are already vetted and skip the gate.
+          if (finding.engine === "rules") {
+            const keep = await mastraVerifyFinding(clause.text, {
+              title: finding.title,
+              requirement: finding.explanation,
+              citation: finding.citation,
+            });
+            if (!keep) continue;
+          }
           findings.push(finding);
           await ctx.runMutation(api.findings.addOne, {
             ...finding,

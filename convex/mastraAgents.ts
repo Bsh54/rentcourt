@@ -130,11 +130,16 @@ export async function mastraExtractClauses(raw: string): Promise<ClauseDraft[] |
     const list = parsed?.clauses;
     if (!Array.isArray(list) || list.length === 0) return null;
 
+    // guardrail: the quote must appear in the lease. Compare on whitespace-
+    // normalized text, because pdf-parse scatters odd spaces and line breaks
+    // that would break an exact substring match on a real PDF.
+    const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+    const rawNorm = norm(raw);
+
     const out: ClauseDraft[] = [];
     for (const c of list) {
       if (typeof c?.text !== "string" || c.text.length < 8) continue;
-      // guardrail: the quote must be an exact substring of the lease
-      if (!raw.includes(c.text)) continue;
+      if (!rawNorm.includes(norm(c.text))) continue;
       const idx = Number.isFinite(Number(c.idx)) ? Number(c.idx) : out.length + 1;
       out.push({
         idx,
@@ -189,6 +194,45 @@ export async function mastraJudgeClause(
     };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Precision gate: does this clause REALLY violate the cited rule? The
+ * deterministic engine is tuned to the sample and over-fires on real leases
+ * (a flood disclosure read as "no children", an abandonment clause read as a
+ * short eviction notice). The LLM confirms or rejects the specific cited rule
+ * against the clause text. It can only say yes or no on a rule we already
+ * picked, so it never invents a statute. Returns true when the LLM is off or
+ * unsure, so a missing key never silently drops real findings.
+ */
+export async function mastraVerifyFinding(
+  clauseText: string,
+  rule: { title: string; requirement: string; citation: string },
+): Promise<boolean> {
+  if (!llmEnabled()) return true;
+  try {
+    const prompt = [
+      "Does the LEASE CLAUSE below actually violate this specific New York rule?",
+      `RULE: ${rule.title}`,
+      `WHAT THE RULE REQUIRES: ${rule.requirement}`,
+      `CITATION: ${rule.citation}`,
+      "",
+      "CLAUSE:",
+      clauseText,
+      "",
+      'Answer ONLY JSON: {"violates": true} or {"violates": false}.',
+      "Say true ONLY if the clause itself clearly contradicts what the rule requires.",
+      "Say false for disclosures, definitions, abandonment clauses, lawful guest or",
+      "occupancy terms, and anything that already complies or is merely related.",
+    ].join("\n");
+    const res: any = await clauseJudge.generate(prompt);
+    const text: string = typeof res === "string" ? res : (res?.text ?? "");
+    const p = extractJson(text);
+    if (!p || typeof p.violates !== "boolean") return true; // unsure -> keep
+    return p.violates;
+  } catch {
+    return true; // never drop a finding because the check failed
   }
 }
 

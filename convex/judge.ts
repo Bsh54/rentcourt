@@ -139,20 +139,28 @@ export function categorize(text: string): string {
 /* ------------------------------------------------------------------ */
 
 export function splitClauses(raw: string): ClauseDraft[] {
-  const text = raw.replace(/\r/g, "");
-  const re = /(?:^|\n)\s*(\d{1,2})\.\s+/g;
+  // Drop page-footer noise ("Page 1 of 9") that real PDFs scatter mid-clause.
+  const text = raw
+    .replace(/\r/g, "")
+    .replace(/\n?\s*Page \d+ of \d+\s*\n?/gi, "\n");
+
+  // A clause starts at a line-leading number, a dot or a paren, then its title.
+  // Real leases write "1.THE PARTIES" (no space) as often as "1. Rent", so the
+  // space after the separator is optional; the lookahead for a letter keeps us
+  // off decimals and dollar amounts.
+  const re = /(?:^|\n)[ \t]*(\d{1,2})[.)][ \t]*(?=[A-Za-z])/g;
   const starts: Array<{ idx: number; pos: number; bodyStart: number }> = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     starts.push({ idx: parseInt(m[1], 10), pos: m.index, bodyStart: m.index + m[0].length });
   }
+
   const out: ClauseDraft[] = [];
   for (let i = 0; i < starts.length; i++) {
     const from = starts[i].bodyStart;
     const to = i + 1 < starts.length ? starts[i + 1].pos : text.length;
-    // stop at a page footer / signature block if present
     let body = text.slice(from, to);
-    const stop = body.search(/\n\s*(Page \d+|SIGNATURE|IN WITNESS WHERE OF)/i);
+    const stop = body.search(/\n\s*(SIGNATURE|IN WITNESS WHERE ?OF)/i);
     if (stop >= 0) body = body.slice(0, stop);
     body = body.trim().replace(/\s+/g, " ");
     if (body.length < 8) continue;
@@ -537,7 +545,11 @@ export function judgeClauseAll(clause: ClauseDraft, monthlyRentCents: number): F
   if (
     restrictsOccupancy &&
     /(occup|reside|live)/i.test(low) &&
-    !/(additional\s+occupant|one\s+other\s+person|roommate)/i.test(low)
+    !/(additional\s+occupant|one\s+other\s+person|roommate)/i.test(low) &&
+    // A clause that already allows occupants, or a lawful guest/visitor time
+    // limit, is compliant, not a § 235-f violation.
+    !/any\s+occupant|occupant\(s\)|additional\s+occupant/i.test(low) &&
+    !/\bguest/i.test(low)
   ) {
     add(
       "ny_roommate",
@@ -594,7 +606,12 @@ export function judgeClauseAll(clause: ClauseDraft, monthlyRentCents: number): F
   }
 
   /* --- NY RPAPL § 711(2): 14-day rent demand before eviction --- */
-  if (/(evict|eviction|summary\s+proceeding|remove\s+the\s+tenant)/i.test(t)) {
+  // An abandonment clause (tenant absent N days) is not an eviction notice;
+  // do not read its day count as a short rent demand.
+  if (
+    /(evict|eviction|summary\s+proceeding|remove\s+the\s+tenant)/i.test(t) &&
+    !/abandon/i.test(t)
+  ) {
     const dm = t.match(/([a-z]+|\d{1,2})(?:\s*\((\d+)\))?\s*days?/i);
     const days = toNumber(dm?.[2] ?? dm?.[1]);
     if (!Number.isNaN(days) && days < 14) {
@@ -697,7 +714,10 @@ export function judgeClauseAll(clause: ClauseDraft, monthlyRentCents: number): F
 
   /* --- NY Exec. Law § 296(2)(a): familial status --- */
   if (
-    /(no\s+(children|kids|minors)|children\s+(are\s+)?not\s+(allowed|permitted)|adults\s+only|no\s+families|families\s+with\s+children\s+not|no\s+children\s+allowed)/i.test(t)
+    /(no\s+(children|kids|minors)|children\s+(are\s+)?not\s+(allowed|permitted)|adults\s+only|no\s+families|families\s+with\s+children\s+not|no\s+children\s+allowed)/i.test(t) &&
+    // Not the NYC window-guard notice ("NO CHILDREN 10 YEARS OF AGE ... LIVE
+    // IN MY APARTMENT"), which is a lawful occupancy checkbox, not a ban.
+    !/window\s*guard|years?\s+of\s+age/i.test(t)
   ) {
     add(
       "ny_familial_status",
